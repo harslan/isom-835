@@ -134,6 +134,15 @@
       "linkText": "Open in Colab"
     },
     {
+      "title": "Revisit PCA · The PCA Lab",
+      "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-10/ISOM835_PCA_Lab.ipynb",
+      "description": "PCA from scratch, with no formulas. Find the best flashlight angle yourself with a slider, then watch PCA find it in one line. Put 1,460 Ames houses and 12 columns on one page, name the components yourself (how much house, grandma's big old house, the country house), and see PC1 track the sale price at 0.85 without ever seeing a price. Grow an imaginary house with the house designer, meet the real houses at the edges of the map, then rebuild a human face from about 1% of its numbers and mix new faces with sliders. Ends with the three traps and when PCA helps a model. Runs in under a minute.",
+      "icon": "code",
+      "badge": "Hands-On",
+      "badgeType": "interactive",
+      "linkText": "Open in Colab"
+    },
+    {
       "title": "Bike Sharing Dataset — UCI",
       "url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
       "description": "Fanaee-T & Gama (2013): hourly and daily rental counts from Capital Bikeshare, 2011–2012, with weather and calendar variables. hour.csv is the file we use.",

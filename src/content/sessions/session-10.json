@@ -152,6 +152,15 @@
       "linkText": "Open in Colab"
     },
     {
+      "title": "The PCA Lab — See Many Columns at Once",
+      "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-10/ISOM835_PCA_Lab.ipynb",
+      "description": "PCA from scratch, with no formulas. Find the best flashlight angle yourself with a slider, then watch PCA find it in one line. Put 1,460 Ames houses and 12 columns on one page, name the components yourself (how much house, grandma's big old house, the country house), and see PC1 track the sale price at 0.85 without ever seeing a price. Grow an imaginary house with the house designer, meet the real houses at the edges of the map, then rebuild a human face from about 1% of its numbers and mix new faces with sliders. Ends with the three traps and when PCA helps a model. Runs in under a minute.",
+      "icon": "code",
+      "badge": "Hands-On",
+      "badgeType": "interactive",
+      "linkText": "Open in Colab"
+    },
+    {
       "title": "Go further · The SHAP Lab",
       "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-10/ISOM835_SHAP_Lab.ipynb",
       "description": "Three creative uses of SHAP, one line each, on the hotel bookings. Group the risky bookings by why they are risky (k-means on the receipts, Session 10 meets Session 9). Explain why City Hotel cancels more than Resort with a clue-by-clue bridge. Show the five past bookings with the most similar receipts and what happened to them. Plus an honest note on an idea that did not hold up on this data. About 2 minutes to run.",
