@@ -2,6 +2,7 @@
 // A light, print-ready version of the syllabus. It is the source of the downloadable PDF
 // (public/ISOM835_Syllabus_Fall2026.pdf, made by scripts/make_syllabus_pdf.py). Same data as /syllabus.
 // Self-contained on purpose: inline styles, no site CSS, so it prints the same from any browser.
+// It is also shared outside the class (e.g. with administrators), so it carries no links or pointers to the class website.
 import { getCollection } from 'astro:content';
 import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED } from '../../data/syllabus';
 import { course } from '../../data/course';
@@ -16,6 +17,10 @@ const weekly = sorted.map((s) => {
   return { n: s.data.number, slug: s.data.slug, title: s.data.title, date: sessionMeta[s.data.number]?.date, reading: reading ? reading.title.replace(/ — .*$/, '') : '—', due: dueBySession[s.data.number] ?? '' };
 });
 const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Competition reveal · memo due', 13: 'Final presentations · Signal Award' };
+// Shared syllabus text written for the web page; reword the few spots that point at the class website.
+const offSite = (t: string) => t
+  .replace(' Chapters 2 and 5 are hosted as refresher notebooks on the Start Here page (official companion code, free).', ' Official companion code is free on GitHub.')
+  .replace('the notebook, slides, and explorer for every session are on this site so you can catch up', 'the notebook, slides, and explorer for every session are posted online so you can catch up');
 ---
 <!doctype html>
 <html lang="en">
@@ -73,8 +78,8 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
       <div><b>Instructor</b> {course.instructor.name}</div>
       <div><b>Email</b> {course.instructor.email}</div>
       <div><b>Meets</b> {WEEKDAY_LONG}s · {MEETING_TIME}</div>
-      <div><b>Course site</b> <a href={SITE}>isom-835.vercel.app</a></div>
-      <div style="grid-column: 1 / -1"><b>Prerequisite</b> Sawyer Business School graduate standing; Python &amp; pandas assumed (refreshers on the Start Here page)</div>
+      <div><b>Term</b> {course.semester}</div>
+      <div style="grid-column: 1 / -1"><b>Prerequisite</b> Sawyer Business School graduate standing; Python &amp; pandas assumed (refresher materials provided)</div>
     </div>
     <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final.</p>
   </header>
@@ -89,7 +94,7 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
   </ul>
 
   <h2><span class="num">02</span>Schedule</h2>
-  <p class="note">Thirteen Mondays in nine modules. Each session page on the course site has the notebook, readings, videos, explorer, homework, and practice questions.</p>
+  <p class="note">Thirteen Mondays in nine modules. Every session comes with a live notebook, readings, short videos, an interactive explorer, homework, and practice questions.</p>
   <table>
     <thead><tr><th>#</th><th>Date</th><th>Session</th><th>Reading before class</th><th>Due this week (Mon 11:59 PM unless noted)</th></tr></thead>
     <tbody>
@@ -100,7 +105,7 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
             <tr>
               <td>{String(n).padStart(2, '0')}</td>
               <td class="nowrap">{WEEKDAY} {w.date}</td>
-              <td><a href={`${SITE}/sessions/${w.slug}`}>{w.title}</a>{milestones[n] && <span class="tag">{milestones[n]}</span>}</td>
+              <td>{w.title}{milestones[n] && <span class="tag">{milestones[n]}</span>}</td>
               <td>{w.reading}</td>
               <td>{w.due || '—'}</td>
             </tr>); })}
@@ -110,7 +115,7 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
   </table>
 
   <h2><span class="num">03</span>Deadlines</h2>
-  <p class="note">All times Eastern. Submit on Canvas. A calendar file with every deadline and class is on the course site.</p>
+  <p class="note">All times Eastern. Submit on Canvas.</p>
   <table>
     <thead><tr><th>Due</th><th>What</th><th>Submit</th><th>Points</th></tr></thead>
     <tbody>
@@ -144,16 +149,16 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
 
   <h2><span class="num">06</span>Materials &amp; Tools</h2>
   <p>Everything is free.</p>
-  <ul>{materials.map((m) => <li><a href={m.url}>{m.title}</a>. {m.note}</li>)}</ul>
+  <ul>{materials.map((m) => <li><a href={m.url}>{m.title}</a>. {offSite(m.note)}</li>)}</ul>
   <h3>Tools</h3>
   <ul>{tools.map((t) => <li>{t}</li>)}</ul>
 
   <h2><span class="num">07</span>Course Policies</h2>
   {policies.map((p) => (
-    <div class="block"><h3>{p.title}</h3><p>{p.description}</p></div>
+    <div class="block"><h3>{p.title}</h3><p>{offSite(p.description)}</p></div>
   ))}
 
-  <p class="foot">This syllabus is a living document; changes are announced on Canvas and reflected on the course site, {SITE}/syllabus. Last updated {SYLLABUS_UPDATED}.</p>
+  <p class="foot">This syllabus is a living document; changes are announced on Canvas. Last updated {SYLLABUS_UPDATED}.</p>
 </main>
 </body>
 </html>
