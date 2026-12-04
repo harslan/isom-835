@@ -1,0 +1,159 @@
+---
+// A light, print-ready version of the syllabus. It is the source of the downloadable PDF
+// (public/ISOM835_Syllabus_Fall2026.pdf, made by scripts/make_syllabus_pdf.py). Same data as /syllabus.
+// Self-contained on purpose: inline styles, no site CSS, so it prints the same from any browser.
+import { getCollection } from 'astro:content';
+import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED } from '../../data/syllabus';
+import { course } from '../../data/course';
+import { deadlines } from '../../data/deadlines';
+import { sessionMeta, modules, WEEKDAY, WEEKDAY_LONG, MEETING_TIME } from '../../data/schedule';
+
+const SITE = 'https://isom-835.vercel.app';
+const sessions = await getCollection('sessions');
+const sorted = sessions.sort((a, b) => a.data.number - b.data.number);
+const weekly = sorted.map((s) => {
+  const reading = (s.data.resources || []).find((r: any) => r.badge === 'Reading');
+  return { n: s.data.number, slug: s.data.slug, title: s.data.title, date: sessionMeta[s.data.number]?.date, reading: reading ? reading.title.replace(/ — .*$/, '') : '—', due: dueBySession[s.data.number] ?? '' };
+});
+const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Competition reveal · memo due', 13: 'Final presentations · Signal Award' };
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{course.code} Syllabus · {course.semester} (print version)</title>
+  <meta name="description" content={`Print-ready syllabus for ${course.code} ${course.title}, ${course.semester}, Suffolk University Sawyer Business School.`} />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={`${SITE}/syllabus`} />
+  <style is:inline>
+    @page { size: Letter; margin: 0.7in 0.75in 0.75in 0.75in; }
+    * { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; color: #1a1d24; background: #fff; font: 10.5pt/1.45 "Inter", "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    main { max-width: 7.2in; margin: 0 auto; padding: 0.4in 0; }
+    @media print { main { padding: 0; max-width: none; } .screen-only { display: none; } }
+    a { color: #0b6e8a; text-decoration: none; }
+    .eyebrow { font: 600 8pt/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0b6e8a; }
+    h1 { font-size: 22pt; line-height: 1.15; margin: 4pt 0 2pt; }
+    .subtitle { font-size: 12pt; color: #444; margin: 0 0 12pt; }
+    h2 { font-size: 13pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #0b6e8a; break-after: avoid; }
+    h2 .num { color: #0b6e8a; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10pt; margin-right: 6pt; }
+    h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+    p { margin: 0 0 6pt; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; padding: 8pt 10pt; background: #f2f7f9; border-left: 3pt solid #0b6e8a; margin: 0 0 10pt; font-size: 9.5pt; }
+    .facts b { display: inline-block; min-width: 0.95in; color: #333; }
+    .note { font-size: 9pt; color: #555; }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 6pt; }
+    th { text-align: left; font: 600 7.5pt/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #555; border-bottom: 1pt solid #999; padding: 4pt 5pt 4pt 0; }
+    td { border-bottom: 0.5pt solid #d6d6d6; padding: 4pt 6pt 4pt 0; vertical-align: top; }
+    tr { break-inside: avoid; }
+    td.mod { padding-top: 8pt; font-weight: 700; color: #0b6e8a; border-bottom: none; }
+    td.mod span { font-weight: 400; color: #555; }
+    .nowrap { white-space: nowrap; }
+    .tag { display: block; font-size: 8pt; color: #2f7d32; }
+    ul { margin: 2pt 0 6pt; padding-left: 14pt; }
+    li { margin: 0 0 2pt; }
+    .outcomes li b { color: #0b6e8a; }
+    .two { display: grid; grid-template-columns: 1fr 1.6in; gap: 18pt; align-items: start; }
+    .block { break-inside: avoid; }
+    .weight { float: right; font-weight: 700; color: #0b6e8a; }
+    .foot { margin-top: 18pt; padding-top: 6pt; border-top: 0.5pt solid #ccc; font-size: 8.5pt; color: #666; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="screen-only note">This is the print version of the syllabus. <a href="/ISOM835_Syllabus_Fall2026.pdf" download>Download the PDF</a> · <a href="/syllabus">back to the full syllabus</a></p>
+
+  <header>
+    <div class="eyebrow">{course.university} · {course.school} · {course.semester}</div>
+    <h1>{course.code}: {course.title}</h1>
+    <p class="subtitle">Course Syllabus · {course.credits} credits</p>
+    <div class="facts">
+      <div><b>Instructor</b> {course.instructor.name}</div>
+      <div><b>Email</b> {course.instructor.email}</div>
+      <div><b>Meets</b> {WEEKDAY_LONG}s · {MEETING_TIME}</div>
+      <div><b>Course site</b> <a href={SITE}>isom-835.vercel.app</a></div>
+      <div style="grid-column: 1 / -1"><b>Prerequisite</b> Sawyer Business School graduate standing; Python &amp; pandas assumed (refreshers on the Start Here page)</div>
+    </div>
+    <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final.</p>
+  </header>
+
+  <h2><span class="num">00</span>Course Description</h2>
+  <p>{description}</p>
+
+  <h2><span class="num">01</span>Learning Outcomes</h2>
+  <p>By December you will be able to:</p>
+  <ul class="outcomes">
+    {outcomes.map((o) => <li><b>{o.verb}</b> {o.text}</li>)}
+  </ul>
+
+  <h2><span class="num">02</span>Schedule</h2>
+  <p class="note">Thirteen Mondays in nine modules. Each session page on the course site has the notebook, readings, videos, explorer, homework, and practice questions.</p>
+  <table>
+    <thead><tr><th>#</th><th>Date</th><th>Session</th><th>Reading before class</th><th>Due this week (Mon 11:59 PM unless noted)</th></tr></thead>
+    <tbody>
+      {modules.map((m) => (
+        <>
+          <tr><td class="mod" colspan="5">{m.name} <span>· {m.blurb}</span></td></tr>
+          {m.sessions.map((n) => { const w = weekly.find((x) => x.n === n)!; return (
+            <tr>
+              <td>{String(n).padStart(2, '0')}</td>
+              <td class="nowrap">{WEEKDAY} {w.date}</td>
+              <td><a href={`${SITE}/sessions/${w.slug}`}>{w.title}</a>{milestones[n] && <span class="tag">{milestones[n]}</span>}</td>
+              <td>{w.reading}</td>
+              <td>{w.due || '—'}</td>
+            </tr>); })}
+        </>
+      ))}
+    </tbody>
+  </table>
+
+  <h2><span class="num">03</span>Deadlines</h2>
+  <p class="note">All times Eastern. Submit on Canvas. A calendar file with every deadline and class is on the course site.</p>
+  <table>
+    <thead><tr><th>Due</th><th>What</th><th>Submit</th><th>Points</th></tr></thead>
+    <tbody>
+      {deadlines.map((d) => (
+        <tr><td class="nowrap">{d.date} · {d.time}</td><td><a href={d.canvas}>{d.title}</a></td><td>{d.what}</td><td class="nowrap">{d.points}</td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2><span class="num">04</span>Grading</h2>
+  <div class="two block">
+    <table>
+      <thead><tr><th>Component</th><th style="text-align:right">Weight</th></tr></thead>
+      <tbody>{grading.map((g) => <tr><td>{g.component}</td><td style="text-align:right"><b>{g.weight}%</b></td></tr>)}</tbody>
+    </table>
+    <table>
+      <thead><tr><th>Letter</th><th style="text-align:right">Range</th></tr></thead>
+      <tbody>{gradeScale.map(([l, r]) => <tr><td>{l}</td><td style="text-align:right">{r}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">05</span>Assessments</h2>
+  {assessments.map((a) => (
+    <div>
+      <h3>{a.name} <span class="weight">{a.weight}%</span></h3>
+      <p>{a.what}</p>
+      <ul>{a.rubric.map((r) => <li>{r}</li>)}</ul>
+      {a.items && <ul>{a.items.map((it) => <li>{it.label}, due {it.due}</li>)}</ul>}
+    </div>
+  ))}
+
+  <h2><span class="num">06</span>Materials &amp; Tools</h2>
+  <p>Everything is free.</p>
+  <ul>{materials.map((m) => <li><a href={m.url}>{m.title}</a>. {m.note}</li>)}</ul>
+  <h3>Tools</h3>
+  <ul>{tools.map((t) => <li>{t}</li>)}</ul>
+
+  <h2><span class="num">07</span>Course Policies</h2>
+  {policies.map((p) => (
+    <div class="block"><h3>{p.title}</h3><p>{p.description}</p></div>
+  ))}
+
+  <p class="foot">This syllabus is a living document; changes are announced on Canvas and reflected on the course site, {SITE}/syllabus. Last updated {SYLLABUS_UPDATED}.</p>
+</main>
+</body>
+</html>

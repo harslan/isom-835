@@ -4,7 +4,7 @@ import GradientText from '../components/GradientText.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
-import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession } from '../data/syllabus';
+import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED, SYLLABUS_PDF } from '../data/syllabus';
 import { course } from '../data/course';
 import { deadlines, ICS_PATH } from '../data/deadlines';
 import { sessionMeta, modules, WEEKDAY, WEEKDAY_LONG, MEETING_TIME } from '../data/schedule';
@@ -25,7 +25,14 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
   <section class="py-24 px-8 max-w-[1100px] mx-auto">
     <div class="font-mono text-[0.75rem] text-accent-cyan tracking-[3px] uppercase mb-6">{course.code} · {course.semester} · 3 credits</div>
     <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-tight mb-6">Course <GradientText>Syllabus</GradientText></h1>
-    <p class="text-text-secondary text-lg max-w-[820px] leading-relaxed mb-8">{description}</p>
+    <p class="text-text-secondary text-lg max-w-[820px] leading-relaxed mb-6">{description}</p>
+    <div class="flex flex-wrap items-center gap-3 mb-8">
+      <a href={SYLLABUS_PDF} download="ISOM835_Syllabus_Fall2026.pdf" class="inline-flex items-center gap-2 bg-accent-cyan/10 border border-accent-cyan/40 text-accent-cyan rounded-xl px-5 py-3 no-underline font-semibold text-sm transition-all duration-300 hover:bg-accent-cyan/20 hover:-translate-y-0.5">
+        <Icon name="download" class="w-4 h-4" /> Download the syllabus (PDF)
+      </a>
+      <a href="/syllabus/print" class="text-text-muted text-xs no-underline hover:text-accent-cyan">or open the print version</a>
+      <span class="text-text-muted text-xs">Updated {SYLLABUS_UPDATED}</span>
+    </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {[
         ['Meets', `${WEEKDAY_LONG}s · ${MEETING_TIME}`],
@@ -158,6 +165,6 @@ const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Comp
         </div>
       ))}
     </div>
-    <p class="text-text-muted text-sm mt-8 text-center font-mono">This syllabus is a living document; changes are announced on Canvas and reflected here. Last updated Sep 19, 2026.</p>
+    <p class="text-text-muted text-sm mt-8 text-center font-mono">This syllabus is a living document; changes are announced on Canvas and reflected here. Last updated {SYLLABUS_UPDATED}. <a href={SYLLABUS_PDF} download="ISOM835_Syllabus_Fall2026.pdf" class="text-accent-cyan no-underline hover:underline">Download as PDF</a></p>
   </section>
 </BaseLayout>

@@ -1,4 +1,8 @@
 // Syllabus data — the single place to edit grading, assessments, outcomes, and policies.
+// After any change here, bump SYLLABUS_UPDATED and regenerate the PDF: python3 scripts/make_syllabus_pdf.py
+
+export const SYLLABUS_UPDATED = 'Dec 3, 2026';
+export const SYLLABUS_PDF = '/ISOM835_Syllabus_Fall2026.pdf';
 
 export const description =
   'ISOM 835 merges predictive analytics with machine learning, using Python for practical, real-world applications. ' +

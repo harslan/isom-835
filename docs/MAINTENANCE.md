@@ -38,6 +38,10 @@ morning with the external-link report added.
 - **The playground** (`public/python/playground/index.html`): the `LESSONS` array is JSON inside a script tag. Never
   splice it in with `String.replace` (`$1`, `$'` are replacement patterns); after any edit run the playground gate and
   confirm `<script` and `</script>` counts match and nothing follows `</html>`.
+- **The syllabus**: edit `src/data/syllabus.ts` (deadlines in `src/data/deadlines.ts`, dates in `src/data/schedule.ts`),
+  bump `SYLLABUS_UPDATED`, then `npm run build && python3 scripts/make_syllabus_pdf.py` and commit
+  `public/ISOM835_Syllabus_Fall2026.pdf`. The PDF is rendered from `/syllabus/print`; Vercel builds without a browser,
+  so the committed file is what students download from the Syllabus page.
 - **Practice questions**: `src/data/questions.ts`; the session → domain map is in `src/layouts/SessionLayout.astro`.
 
 ## Release checklist
