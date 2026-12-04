@@ -4,7 +4,7 @@
 // Self-contained on purpose: inline styles, no site CSS, so it prints the same from any browser.
 // It is also shared outside the class (e.g. with administrators), so it carries no links or pointers to the class website.
 import { getCollection } from 'astro:content';
-import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED, catalog, recommendedPreparation } from '../../data/syllabus';
+import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED, catalog, recommendedPreparation, ROOM, OFFICE_HOURS } from '../../data/syllabus';
 import { course } from '../../data/course';
 import { deadlines } from '../../data/deadlines';
 import { sessionMeta, modules, WEEKDAY, WEEKDAY_LONG, MEETING_TIME } from '../../data/schedule';
@@ -79,7 +79,7 @@ const offSite = (t: string) => t
     .scale { font-size: 9pt; margin: 4pt 0 0; }
     .scale .label { display: inline; margin-right: 6pt; }
     .scale .sep { color: #aaa; margin: 0 5pt; }
-    .foot { margin-top: 18pt; padding-top: 6pt; border-top: 0.5pt solid #ccc; font-size: 8.5pt; color: #666; }
+    .foot { break-before: avoid; margin-top: 10pt; padding-top: 5pt; border-top: 0.5pt solid #ccc; font-size: 8.5pt; color: #666; }
   </style>
 </head>
 <body>
@@ -89,16 +89,17 @@ const offSite = (t: string) => t
   <header>
     <div class="eyebrow">{course.university} · {course.school} · {course.semester}</div>
     <h1>{course.code}: {course.title}</h1>
-    <p class="subtitle">Course Syllabus · {course.credits} credits</p>
+    <p class="subtitle">Course Syllabus · {course.credits} credits · Last updated {SYLLABUS_UPDATED}</p>
     <div class="facts">
       <div><b>Instructor</b> {course.instructor.name}</div>
-      <div><b>Email</b> {course.instructor.email}</div>
+      <div id="email-row"><b>Email</b> {course.instructor.email}</div>
       <div><b>Meets</b> {WEEKDAY_LONG}s · {MEETING_TIME}</div>
-      <div><b>Term</b> {course.semester}</div>
+      <div><b>Room</b> {ROOM}</div>
+      <div id="office-row" style="grid-column: 1 / -1"><b>Office hours</b> {OFFICE_HOURS}</div>
       <div style="grid-column: 1 / -1"><b>Prerequisite</b> {catalog.prerequisite}</div>
-      <div style="grid-column: 1 / -1"><b>Preparation</b> Recommended: {recommendedPreparation}</div>
+      <div style="grid-column: 1 / -1"><b>Preparation</b> {recommendedPreparation}</div>
     </div>
-    <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final.</p>
+    <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final. This syllabus is a living document; changes are announced on Canvas.</p>
   </header>
 
   <h2><span class="num">00</span>Course Description</h2>
@@ -180,10 +181,9 @@ const offSite = (t: string) => t
 
   <h2><span class="num">07</span>Course Policies</h2>
   {policies.map((p) => (
-    <div class="block"><h3>{p.title}</h3><p>{offSite(p.description)}</p></div>
+    <div class="block"><h3>{p.title}</h3><p data-policy={p.title}>{offSite(p.description)}</p></div>
   ))}
 
-  <p class="foot">This syllabus is a living document; changes are announced on Canvas. Last updated {SYLLABUS_UPDATED}.</p>
 </main>
 </body>
 </html>

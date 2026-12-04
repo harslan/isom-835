@@ -1,8 +1,12 @@
 // Syllabus data — the single place to edit grading, assessments, outcomes, and policies.
 // After any change here, bump SYLLABUS_UPDATED and regenerate the PDF: python3 scripts/make_syllabus_pdf.py
 
-export const SYLLABUS_UPDATED = 'Dec 3, 2026';
+export const SYLLABUS_UPDATED = 'Dec 4, 2026';
 export const SYLLABUS_PDF = '/ISOM835_Syllabus_Fall2026.pdf';
+export const ROOM = 'Sawyer Building, Room 523';
+export const OFFICE_HOURS = 'Mondays before class, in person or on Zoom, by appointment (email to set a time). Extra slots in project weeks, posted on Canvas.';
+// The instructor's cell number is NOT in this repository (it is public). scripts/make_syllabus_pdf.py --phone adds it
+// to a copy that is emailed or posted on Canvas, never to the PDF on the website.
 
 export const description =
   'ISOM 835 merges predictive analytics with machine learning, using Python for practical, real-world applications. ' +
@@ -31,7 +35,7 @@ export const catalog = {
   prerequisite: 'Enrollment in a Sawyer Business School program (the catalog lists the eligible academic units and programs)',
 };
 
-export const recommendedPreparation = 'Basic Python and pandas. Refresher materials are provided, and Lab 0 checks the foundations early in the term.';
+export const recommendedPreparation = 'Basic Python and pandas recommended; refresher materials are provided.';
 
 export const outcomes = [
   { verb: 'Frame', text: 'a business question as a prediction problem — unit, target, horizon, decision — and name the baseline it must beat.' },
@@ -144,6 +148,6 @@ export const policies = [
   },
   {
     title: 'Communication & Office Hours',
-    description: 'Email harslan@suffolk.edu with "ISOM 835" in the subject; expect a reply within one business day. Office hours by appointment before class on Mondays and on Zoom; project weeks get extra slots posted on Canvas. Course announcements go out on Canvas.',
+    description: 'Email harslan@suffolk.edu with "ISOM 835" in the subject; expect a reply within one business day. Office hours are on Mondays before class, in person or on Zoom, by appointment; project weeks get extra slots posted on Canvas. Course announcements go out on Canvas.',
   },
 ];
