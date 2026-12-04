@@ -115,7 +115,7 @@ export const policies = [
   },
   {
     title: 'Late Submissions',
-    description: 'Assignments are due at 11:59 PM on the due date, on Canvas. Late submissions receive a 10% penalty per day, up to 3 days. After 3 days, assignments receive zero credit. The competition leaderboard closes when it closes. One free 48-hour extension per student on any single homework — just email before the deadline.',
+    description: 'Assignments are due at 11:59 PM on the due date, on Canvas. There is no late penalty this semester: late work is accepted and graded the same way. Please still aim for the due date, because each project milestone builds on the last and feedback is most useful while the work is fresh. If something gets in the way, just send an email. The one exception is the competition leaderboard, which closes when it closes.',
   },
   {
     title: 'Accessibility & Support',
