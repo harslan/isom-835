@@ -1,8 +1,9 @@
 ---
-// A light, print-ready version of the syllabus. It is the source of the downloadable PDF
+// The print-ready syllabus, designed for paper. It is the source of the downloadable PDF
 // (public/ISOM835_Syllabus_Fall2026.pdf, made by scripts/make_syllabus_pdf.py). Same data as /syllabus.
 // Self-contained on purpose: inline styles, no site CSS, so it prints the same from any browser.
 // It is also shared outside the class (e.g. with administrators), so it carries no links or pointers to the class website.
+// make_syllabus_pdf.py --phone relies on #email-row, #office-row and [data-policy]; keep them.
 import { getCollection } from 'astro:content';
 import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED, catalog, recommendedPreparation, ROOM, OFFICE_HOURS } from '../../data/syllabus';
 import { course } from '../../data/course';
@@ -14,16 +15,43 @@ const sessions = await getCollection('sessions');
 const sorted = sessions.sort((a, b) => a.data.number - b.data.number);
 const weekly = sorted.map((s) => {
   const reading = (s.data.resources || []).find((r: any) => r.badge === 'Reading');
-  return { n: s.data.number, slug: s.data.slug, title: s.data.title, date: sessionMeta[s.data.number]?.date, reading: reading ? reading.title.replace(/ — .*$/, '') : '—', due: dueBySession[s.data.number] ?? '' };
+  return { n: s.data.number, title: s.data.title, date: sessionMeta[s.data.number]?.date, reading: reading ? reading.title.replace(/ — .*$/, '') : '—', due: dueBySession[s.data.number] ?? '' };
 });
 const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Competition reveal · memo due', 13: 'Final presentations · Signal Award' };
-// Shared syllabus text written for the web page; reword the few spots that point at the class website.
+
 // "1, 2, 3, 6" -> "1–3, 6"
 const ranges = (ns: number[]) => ns.reduce((out: number[][], n) => { const last = out[out.length - 1]; if (last && n === last[1] + 1) last[1] = n; else out.push([n, n]); return out; }, [])
   .map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+// Shared syllabus text written for the web page; reword the few spots that point at the class website.
 const offSite = (t: string) => t
   .replace(' Chapters 2 and 5 are hosted as refresher notebooks on the Start Here page (official companion code, free).', ' Official companion code is free on GitHub.')
   .replace('the notebook, slides, and explorer for every session are on this site so you can catch up', 'the notebook, slides, and explorer for every session are posted online so you can catch up');
+
+// ---- The semester at a glance: 13 Mondays plus the October Break, as one strip ----
+// Columns: sessions 1–4, the break, sessions 5–13.
+const colOf = (n: number) => (n <= 4 ? n : n + 1);
+const BREAK_COL = 5;
+const moduleShort: Record<string, string> = {
+  // soft hyphens (\u00AD) let one-column labels break cleanly
+  'Foundations': 'Foun\u00ADda\u00ADtions', 'Data & Features': 'Data & Features', 'Classification & Decisions': 'Classification & Decisions',
+  'Regression': 'Re\u00ADgres\u00ADsion', 'Trees & Ensembles': 'Trees & Ensembles', 'Evaluation & Optimization': 'Eval\u00ADu\u00ADa\u00ADtion',
+  'Unsupervised Learning': 'Un\u00ADsuper\u00ADvised', 'Time & Text': 'Time & Text', 'Finale': 'Finale',
+};
+const bands = modules.map((m) => ({ name: moduleShort[m.name] ?? m.name, from: colOf(m.sessions[0]), to: colOf(m.sessions[m.sessions.length - 1]) }));
+// Each deadline sits under the class it follows (the latest session on or before its date, Eastern time).
+const nyDate = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+const shortDue: Record<string, string> = { hw1: 'HW1', hw2: 'HW2', m1: 'M1', 'mid-pred': 'Comp.', 'mid-memo': 'Comp.', hw3: 'HW3', m2: 'M2', m3: 'M3', m4: 'M4', final: 'Final' };
+const dueByCol: Record<number, string[]> = {};
+for (const d of deadlines) {
+  const day = nyDate(d.iso);
+  const n = Math.max(...Object.entries(sessionMeta).filter(([, m]) => m.iso <= day).map(([k]) => Number(k)));
+  const label = shortDue[d.id] ?? d.id;
+  (dueByCol[colOf(n)] ??= []);
+  if (!dueByCol[colOf(n)].includes(label)) dueByCol[colOf(n)].push(label);
+}
+
+// ---- How the grade is built ----
+const gradeShort = ['Participation & labs', 'Homework (3)', 'Midterm competition', 'Final project'];
 ---
 <!doctype html>
 <html lang="en">
@@ -36,73 +64,162 @@ const offSite = (t: string) => t
   <link rel="canonical" href={`${SITE}/syllabus`} />
   <style is:inline>
     @page { size: Letter; margin: 0.7in 0.75in 0.75in 0.75in; }
+    :root {
+      --ink: #1b1e26; --ink-2: #4a4f5c; --ink-3: #6f7480; --rule: #d9dce3;
+      --navy: #17375e; --navy-2: #2c5282; --tint: #f3f6fa; --gold: #a8741a; --gold-tint: #fbf5ea;
+      --serif: "Crimson Text", "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
     * { box-sizing: border-box; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { margin: 0; color: #1a1d24; background: #fff; font: 10.5pt/1.4 "Inter", "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; }
-    main { max-width: 7.2in; margin: 0 auto; padding: 0.4in 0; }
+    body { margin: 0; color: var(--ink); background: #fff; font: 10pt/1.45 var(--sans); }
+    main { max-width: 7in; margin: 0 auto; padding: 0.4in 0; }
     @media print { main { padding: 0; max-width: none; } .screen-only { display: none; } }
-    a { color: #0b6e8a; text-decoration: none; }
-    .eyebrow { font: 600 8pt/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0b6e8a; }
-    h1 { font-size: 22pt; line-height: 1.15; margin: 4pt 0 2pt; }
-    .subtitle { font-size: 12pt; color: #444; margin: 0 0 12pt; }
-    h2 { font-size: 13pt; margin: 15pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #0b6e8a; break-after: avoid; }
-    h2 .num { color: #0b6e8a; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10pt; margin-right: 6pt; }
-    h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+    a { color: var(--navy-2); text-decoration: none; }
     p { margin: 0 0 6pt; }
-    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; padding: 8pt 10pt; background: #f2f7f9; border-left: 3pt solid #0b6e8a; margin: 0 0 10pt; font-size: 9.5pt; }
-    .facts > div { display: flex; gap: 6pt; }
-    .facts b { flex: 0 0 0.85in; color: #333; }
+    ul { margin: 2pt 0 6pt; padding-left: 13pt; }
+    li { margin: 0 0 2.5pt; }
+    li::marker { color: var(--ink-3); }
+
+    /* ---------- cover ---------- */
+    .cover { break-after: page; }
+    .eyebrow { font: 600 7.5pt/1.3 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--navy); }
+    .course-line { margin-top: 10pt; font: 500 9pt/1.2 var(--sans); letter-spacing: 0.04em; color: var(--ink-2); }
+    .course-line b { color: var(--ink); font-weight: 700; }
+    h1 { font: 600 31pt/1.04 var(--serif); letter-spacing: -0.01em; margin: 6pt 0 8pt; color: var(--ink); }
+    .updated { font-size: 8.5pt; color: var(--ink-3); }
+    .rule { height: 2.5pt; width: 0.6in; background: var(--gold); margin: 14pt 0 14pt; border: 0; }
+
+    .facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt; row-gap: 0; margin: 0; }
+    .facts > div { display: flex; gap: 8pt; padding: 5pt 0; border-top: 0.5pt solid var(--rule); font-size: 9.5pt; }
+    .facts > div.wide { grid-column: 1 / -1; }
+    .facts b { flex: 0 0 0.92in; font: 600 7.5pt/1.9 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+    .panel-title { font: 600 7.5pt/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--navy); margin: 22pt 0 8pt; }
+    .panel-title span { color: var(--ink-3); font-weight: 500; letter-spacing: 0.04em; text-transform: none; margin-left: 6pt; }
+
+    /* the semester strip: 13 class columns + a narrow break column */
+    .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.32fr) repeat(9, minmax(0, 1fr)); column-gap: 2pt; row-gap: 3pt; }
+    .band { hyphens: manual; min-width: 0; font: 600 6.6pt/1.15 var(--sans); color: var(--navy); padding: 0 2pt 3pt; border-bottom: 1.5pt solid var(--navy); align-self: end; }
+    .cell { background: var(--tint); border-radius: 2pt; padding: 5pt 0 4pt; text-align: center; }
+    .cell .n { font: 600 13pt/1 var(--serif); color: var(--navy); }
+    .cell .d { font: 500 6.6pt/1.2 var(--sans); color: var(--ink-2); margin-top: 2pt; white-space: nowrap; }
+    .cell.final { background: var(--navy); }
+    .cell.final .n, .cell.final .d { color: #fff; }
+    .gap { display: flex; align-items: center; justify-content: center; }
+    .gap span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 5.8pt/1 var(--sans); color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+    .dues { text-align: center; }
+    .due { display: inline-block; font: 700 6.4pt/1 var(--sans); color: var(--gold); background: var(--gold-tint); border: 0.6pt solid #e7d3ad; border-radius: 6pt; padding: 1.6pt 3.5pt; margin: 0 0 1.5pt; }
+    .strip-note { font-size: 7.8pt; color: var(--ink-3); margin-top: 6pt; }
+
+    /* the grade, as one bar */
+    .gradebar { display: grid; column-gap: 2pt; }
+    .gradebar > * { min-width: 0; }
+    .seg { height: 13pt; background: var(--navy); }
+    .seg:first-child { border-radius: 2pt 0 0 2pt; }
+    .seg:nth-child(4) { border-radius: 0 2pt 2pt 0; }
+    .seg-label { padding: 4pt 4pt 0 0; font-size: 8.2pt; color: var(--ink-2); line-height: 1.25; }
+    .seg-label b { display: block; font: 600 12pt/1.1 var(--serif); color: var(--ink); }
+
+    .cover-catalog { margin-top: 22pt; padding: 9pt 12pt; background: var(--tint); border-left: 2.5pt solid var(--navy); font-size: 9pt; color: var(--ink-2); }
+    .cover-catalog b { color: var(--ink); }
+
+    /* ---------- body ---------- */
+    h2 { display: flex; align-items: baseline; gap: 8pt; font: 600 16pt/1.15 var(--serif); color: var(--ink); margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 0.75pt solid var(--ink); break-after: avoid; }
+    h2 .num { font: 600 8pt/1 var(--sans); letter-spacing: 0.1em; color: var(--gold); }
+    h2.first { margin-top: 0; }
+    h3 { font: 600 10.5pt/1.3 var(--sans); margin: 11pt 0 3pt; break-after: avoid; }
+    h3 .src { font-weight: 400; font-size: 8pt; color: var(--ink-3); margin-left: 6pt; }
+    .note { font-size: 8.6pt; color: var(--ink-3); }
+    .label { font: 600 7pt/1.2 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 5pt 0 2pt; }
+    .block { break-inside: avoid; }
     .page-break { break-before: page; }
-    .note { font-size: 9pt; color: #555; }
-    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 6pt; }
-    th { text-align: left; font: 600 7.5pt/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #555; border-bottom: 1pt solid #999; padding: 4pt 5pt 4pt 0; }
-    td { border-bottom: 0.5pt solid #d6d6d6; padding: 4pt 6pt 4pt 0; vertical-align: top; }
+    .assess ul { break-inside: avoid; }
+    .assess .label { break-after: avoid; }
+
+    .catalog { padding: 8pt 12pt 5pt; background: var(--tint); border-left: 2.5pt solid var(--navy); margin: 0 0 6pt; break-inside: avoid; }
+    .catalog p { margin: 0 0 4pt; }
+    .catalog ul { margin: 2pt 0 5pt; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 4pt 0 6pt; }
+    th { text-align: left; font: 600 6.8pt/1.2 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 0.75pt solid var(--ink); padding: 4pt 6pt 4pt 0; }
+    td { border-bottom: 0.5pt solid var(--rule); padding: 4.5pt 7pt 4.5pt 0; vertical-align: top; }
     tr { break-inside: avoid; }
     tbody.module { break-inside: avoid; }
-    td.mod { padding-top: 8pt; font-weight: 700; color: #0b6e8a; border-bottom: none; }
-    td.mod span { font-weight: 400; color: #555; }
+    td.mod { padding: 9pt 0 3pt; border-bottom: 0.75pt solid var(--navy); font: 600 8pt/1.2 var(--sans); letter-spacing: 0.04em; color: var(--navy); }
+    td.mod span { font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+    td.num { font: 600 10pt/1.1 var(--serif); color: var(--navy); width: 0.3in; }
     .nowrap { white-space: nowrap; }
-    .tag { display: block; font-size: 8pt; color: #2f7d32; }
-    ul { margin: 2pt 0 6pt; padding-left: 14pt; }
-    li { margin: 0 0 2pt; }
-    .outcomes li b { color: #0b6e8a; }
-    .two { display: grid; grid-template-columns: 1fr 1.6in; gap: 18pt; align-items: start; }
-    .block { break-inside: avoid; }
-    .weight { float: right; font-weight: 700; color: #0b6e8a; }
-    .catalog { padding: 6pt 10pt 4pt; border: 0.75pt solid #cfdde3; border-radius: 3pt; background: #fbfdfe; margin: 0 0 6pt; break-inside: avoid; }
-    .catalog p { margin: 0 0 4pt; }
-    .catalog ul { margin: 2pt 0 4pt; }
-    h3 .src { font-weight: 400; font-size: 8.5pt; color: #666; margin-left: 6pt; }
-    table.map td:first-child { width: 2.1in; }
-    table.map td:nth-child(2) { width: 0.75in; }
-    .label { font: 600 7.5pt/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #555; margin: 4pt 0 1pt; }
-    .scale { font-size: 9pt; margin: 4pt 0 0; }
+    .tag { display: block; font-size: 7.6pt; font-weight: 600; color: var(--gold); margin-top: 1pt; }
+    table.map td:first-child { width: 2.05in; }
+    table.map td:nth-child(2) { width: 0.7in; color: var(--navy); font-weight: 600; }
+
+    .outcomes { list-style: none; padding: 0; margin: 0; }
+    .outcomes li { display: grid; grid-template-columns: 1.1in 1fr; gap: 10pt; margin: 0; padding: 4pt 0; border-top: 0.5pt solid var(--rule); }
+    .outcomes li b { font: 600 11.5pt/1.25 var(--serif); color: var(--navy); }
+
+    .weights td:last-child { text-align: right; font-weight: 700; color: var(--navy); }
+    .scale { font-size: 8.6pt; margin: 5pt 0 0; color: var(--ink-2); }
     .scale .label { display: inline; margin-right: 6pt; }
-    .scale .sep { color: #aaa; margin: 0 5pt; }
-    .foot { break-before: avoid; margin-top: 10pt; padding-top: 5pt; border-top: 0.5pt solid #ccc; font-size: 8.5pt; color: #666; }
+    .scale b { color: var(--ink); }
+    .scale .sep { color: #b9bcc4; margin: 0 5pt; }
+    .weight { float: right; font: 600 12pt/1 var(--serif); color: var(--navy); }
+    .policies { columns: 2; column-gap: 20pt; }
+    .policies h3 { margin-top: 0; }
+    .policies p { font-size: 9pt; margin-bottom: 9pt; }
   </style>
 </head>
 <body>
 <main>
   <p class="screen-only note">This is the print version of the syllabus. <a href="/ISOM835_Syllabus_Fall2026.pdf" download>Download the PDF</a> · <a href="/syllabus">back to the full syllabus</a></p>
 
-  <header>
-    <div class="eyebrow">{course.university} · {course.school} · {course.semester}</div>
-    <h1>{course.code}: {course.title}</h1>
-    <p class="subtitle">Course Syllabus · {course.credits} credits · Last updated {SYLLABUS_UPDATED}</p>
+  <!-- ================= COVER: the course at a glance ================= -->
+  <section class="cover">
+    <div class="eyebrow">{course.university} · {course.school}</div>
+    <div class="course-line"><b>{course.code}</b> · {course.semester} · {course.credits} credits · Course syllabus</div>
+    <h1>Predictive Analytics<br />&amp; Machine Learning</h1>
+    <div class="updated">Last updated {SYLLABUS_UPDATED}</div>
+    <hr class="rule" />
+
     <div class="facts">
       <div><b>Instructor</b> {course.instructor.name}</div>
       <div id="email-row"><b>Email</b> {course.instructor.email}</div>
-      <div><b>Meets</b> {WEEKDAY_LONG}s · {MEETING_TIME}</div>
+      <div><b>Class</b> {WEEKDAY_LONG}s, {MEETING_TIME}</div>
       <div><b>Room</b> {ROOM}</div>
-      <div id="office-row" style="grid-column: 1 / -1"><b>Office hours</b> {OFFICE_HOURS}</div>
-      <div style="grid-column: 1 / -1"><b>Prerequisite</b> {catalog.prerequisite}</div>
-      <div style="grid-column: 1 / -1"><b>Preparation</b> {recommendedPreparation}</div>
+      <div id="office-row" class="wide"><b>Office hours</b> {OFFICE_HOURS}</div>
+      <div class="wide"><b>Prerequisite</b> {catalog.prerequisite}</div>
+      <div class="wide"><b>Preparation</b> {recommendedPreparation}</div>
     </div>
-    <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final. This syllabus is a living document; changes are announced on Canvas.</p>
-  </header>
 
-  <h2><span class="num">00</span>Course Description</h2>
+    <div class="panel-title">The semester at a glance <span>13 Mondays · what is due after each class</span></div>
+    <div class="strip">
+      {bands.map((b) => <div class="band" style={`grid-column: ${b.from} / ${b.to + 1}; grid-row: 1`}>{b.name}</div>)}
+      {weekly.map((w) => (
+        <div class={`cell${w.n === 13 ? ' final' : ''}`} style={`grid-column: ${colOf(w.n)}; grid-row: 2`}>
+          <div class="n">{w.n}</div><div class="d">{w.date}</div>
+        </div>
+      ))}
+      <div class="gap" style={`grid-column: ${BREAK_COL}; grid-row: 2`}><span>Break</span></div>
+      {Object.entries(dueByCol).map(([c, labels]) => (
+        <div class="dues" style={`grid-column: ${c}; grid-row: 3`}>{labels.map((l) => <span class="due">{l}</span>)}</div>
+      ))}
+    </div>
+    <p class="strip-note">HW = homework notebook · M = final-project milestone · Comp. = midterm model competition (launches in Session 5, reveal in Session 8). Session 13 is the exam-week slot: final presentations, no written exam.</p>
+
+    <div class="panel-title">How the grade is built</div>
+    <div class="gradebar" style={`grid-template-columns: ${grading.map((g) => `minmax(0, ${g.weight}fr)`).join(' ')}`}>
+      {grading.map(() => <div class="seg"></div>)}
+      {grading.map((g, i) => <div class="seg-label"><b>{g.weight}%</b>{gradeShort[i] ?? g.component}</div>)}
+    </div>
+
+    <div class="cover-catalog">
+      <b>In the catalog.</b> {catalog.intro.replace(' The topics include:', '')} Topics: {catalog.topics.map((t) => t.name).join(' · ')}. The official description, and where this semester covers each topic, follow on the next page.
+    </div>
+  </section>
+
+  <!-- ================= 01 COURSE DESCRIPTION ================= -->
+  <h2 class="first"><span class="num">01</span>Course Description</h2>
   <h3>Catalog description <span class="src">{catalog.source}</span></h3>
   <div class="catalog">
     <p>{catalog.intro}</p>
@@ -114,57 +231,66 @@ const offSite = (t: string) => t
   <h3>How this semester covers the catalog topics</h3>
   <table class="map">
     <thead><tr><th>Catalog topic</th><th>Sessions</th><th>Where it happens</th></tr></thead>
-    <tbody>{catalog.topics.map((t) => <tr><td><b>{t.name}</b></td><td class="nowrap">{t.sessions.length === 13 ? 'All (1–13)' : ranges(t.sessions)}</td><td>{t.how}</td></tr>)}</tbody>
+    <tbody>{catalog.topics.map((t) => <tr><td><b>{t.name}</b></td><td class="nowrap">{t.sessions.length === 13 ? 'All' : ranges(t.sessions)}</td><td>{t.how}</td></tr>)}</tbody>
   </table>
 
-  <h2><span class="num">01</span>Learning Outcomes</h2>
-  <p>By December you will be able to:</p>
-  <ul class="outcomes">
-    {outcomes.map((o) => <li><b>{o.verb}</b> {o.text}</li>)}
-  </ul>
+  <!-- ================= 02 OUTCOMES ================= -->
+  <div class="block">
+    <h2><span class="num">02</span>Learning Outcomes</h2>
+    <p>By December you will be able to:</p>
+    <ul class="outcomes">
+      {outcomes.map((o) => <li><b>{o.verb}</b><span>{o.text}</span></li>)}
+    </ul>
+  </div>
 
-  <h2 class="page-break"><span class="num">02</span>Schedule</h2>
-  <p class="note">Thirteen Mondays in nine modules. Every session comes with a live notebook, readings, short videos, an interactive explorer, homework, and practice questions.</p>
+  <!-- ================= 03 SCHEDULE ================= -->
+  <h2><span class="num">03</span>Schedule</h2>
+  <p class="note">Thirteen Mondays in nine modules. Every session comes with a live notebook, readings, short videos, an interactive explorer, homework, and practice questions. No class Mon Oct 12 (October Break).</p>
   <table>
     <thead><tr><th>#</th><th>Date</th><th>Session</th><th>Reading before class</th><th>Due this week (Mon 11:59 PM unless noted)</th></tr></thead>
     {modules.map((m) => (
-        <tbody class="module">
-          <tr><td class="mod" colspan="5">{m.name} <span>· {m.blurb}</span></td></tr>
-          {m.sessions.map((n) => { const w = weekly.find((x) => x.n === n)!; return (
-            <tr>
-              <td>{String(n).padStart(2, '0')}</td>
-              <td class="nowrap">{WEEKDAY} {w.date}</td>
-              <td>{w.title}{milestones[n] && <span class="tag">{milestones[n]}</span>}</td>
-              <td>{w.reading}</td>
-              <td>{w.due || '—'}</td>
-            </tr>); })}
-        </tbody>
-      ))}
+      <tbody class="module">
+        <tr><td class="mod" colspan="5">{m.name} <span>· {m.blurb}</span></td></tr>
+        {m.sessions.map((n) => { const w = weekly.find((x) => x.n === n)!; return (
+          <tr>
+            <td class="num">{String(n).padStart(2, '0')}</td>
+            <td class="nowrap">{WEEKDAY} {w.date}</td>
+            <td>{w.title}{milestones[n] && <span class="tag">{milestones[n]}</span>}</td>
+            <td>{w.reading}</td>
+            <td>{w.due || '—'}</td>
+          </tr>); })}
+      </tbody>
+    ))}
   </table>
 
-  <h2><span class="num">03</span>Deadlines</h2>
-  <p class="note">All times Eastern. Submit on Canvas.</p>
-  <table>
-    <thead><tr><th>Due</th><th>What</th><th>Submit</th><th>Points</th></tr></thead>
-    <tbody>
-      {deadlines.map((d) => (
-        <tr><td class="nowrap">{d.date} · {d.time}</td><td><a href={d.canvas}>{d.title}</a></td><td>{d.what}</td><td class="nowrap">{d.points}</td></tr>
-      ))}
-    </tbody>
-  </table>
-
-  <h2><span class="num">04</span>Grading</h2>
+  <!-- ================= 04 DEADLINES ================= -->
   <div class="block">
+    <h2><span class="num">04</span>Deadlines</h2>
+    <p class="note">All times Eastern. Submit on Canvas.</p>
     <table>
+      <thead><tr><th>Due</th><th>What</th><th>Submit</th><th>Points</th></tr></thead>
+      <tbody>
+        {deadlines.map((d) => (
+          <tr><td class="nowrap"><b>{d.date}</b> · {d.time}</td><td><a href={d.canvas}>{d.title}</a></td><td>{d.what}</td><td class="nowrap">{d.points}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================= 05 GRADING ================= -->
+  <div class="block">
+    <h2><span class="num">05</span>Grading</h2>
+    <table class="weights">
       <thead><tr><th>Component</th><th style="text-align:right">Weight</th></tr></thead>
-      <tbody>{grading.map((g) => <tr><td>{g.component}</td><td style="text-align:right"><b>{g.weight}%</b></td></tr>)}</tbody>
+      <tbody>{grading.map((g) => <tr><td>{g.component}</td><td>{g.weight}%</td></tr>)}</tbody>
     </table>
     <p class="scale"><span class="label">Letter grades</span> {gradeScale.map(([l, r], i) => <>{i > 0 && <span class="sep">·</span>}<b>{l}</b> {r}</>)}</p>
   </div>
 
-  <h2><span class="num">05</span>Assessments</h2>
+  <!-- ================= 06 ASSESSMENTS ================= -->
+  <h2><span class="num">06</span>Assessments</h2>
   {assessments.map((a) => (
-    <div>
+    <div class="assess">
       <h3>{a.name} <span class="weight">{a.weight}%</span></h3>
       <p>{a.what}</p>
       <p class="label">Graded on</p>
@@ -173,17 +299,23 @@ const offSite = (t: string) => t
     </div>
   ))}
 
-  <h2><span class="num">06</span>Materials &amp; Tools</h2>
-  <p>Everything is free.</p>
-  <ul>{materials.map((m) => <li><a href={m.url}>{m.title}</a>. {offSite(m.note)}</li>)}</ul>
-  <h3>Tools</h3>
-  <ul>{tools.map((t) => <li>{t}</li>)}</ul>
+  <!-- ================= 07 MATERIALS ================= -->
+  <div class="block">
+    <h2><span class="num">07</span>Materials &amp; Tools</h2>
+    <p>Everything is free.</p>
+    <ul>{materials.map((m) => <li><a href={m.url}>{m.title}</a>. {offSite(m.note)}</li>)}</ul>
+    <p class="label">Tools</p>
+    <ul>{tools.map((t) => <li>{t}</li>)}</ul>
+  </div>
 
-  <h2><span class="num">07</span>Course Policies</h2>
-  {policies.map((p) => (
-    <div class="block"><h3>{p.title}</h3><p data-policy={p.title}>{offSite(p.description)}</p></div>
-  ))}
-
+  <!-- ================= 08 POLICIES ================= -->
+  <h2><span class="num">08</span>Course Policies</h2>
+  <div class="policies">
+    {policies.map((p) => (
+      <div class="block"><h3>{p.title}</h3><p data-policy={p.title}>{offSite(p.description)}</p></div>
+    ))}
+  </div>
+  <p class="note">This syllabus is a living document; changes are announced on Canvas.</p>
 </main>
 </body>
 </html>
