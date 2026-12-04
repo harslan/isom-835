@@ -12,6 +12,27 @@ export const description =
   'tabular foundation models, conformal prediction, explainability, fairness slicing, forecasting foundation models, LLM-derived features, ' +
   'and responsible deployment under the EU AI Act and US state law.';
 
+// The official description from the Suffolk University 2026–2027 Catalog, word for word (only the topic list is laid
+// out as a list). Do not edit the wording; the semester description above is where this offering speaks for itself.
+export const catalog = {
+  source: 'Suffolk University 2026–2027 Catalog',
+  intro: 'This course merges predictive analytics with machine learning, focusing on Python for practical, real-world applications. Students will develop skills in sophisticated analysis, data-driven prediction, and strategic decision-making. The topics include:',
+  topics: [
+    { name: 'Python Application', text: 'Leveraging Python for data manipulation, analysis, and model building.', sessions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], how: 'Every session is a live Python notebook; Lab 0 checks the foundations.' },
+    { name: 'Business Analytics Lifecycle', text: 'Covering all phases from conception to deployment, with a Python-centric approach.', sessions: [1, 13], how: 'Framing a prediction problem on night one; deployment, monitoring, and the final project on the last night.' },
+    { name: 'Data Management and Preprocessing', text: 'Using Python for efficient data handling.', sessions: [2, 3], how: 'pandas joins, aggregation, and datetime features; leak-proof scikit-learn pipelines.' },
+    { name: 'Advanced Modeling Techniques', text: 'Focusing on regression, ensemble learning, and Python\'s machine learning libraries.', sessions: [6, 7, 8], how: 'Linear, ridge, and lasso regression; random forests; gradient boosting with XGBoost and LightGBM.' },
+    { name: 'Model Evaluation and Optimization', text: 'Techniques for model assessment and improvement using Python.', sessions: [5, 9], how: 'Thresholds, costs, and calibration; cross-validation, tuning, SHAP, and conformal uncertainty.' },
+    { name: 'Machine Learning Algorithms', text: 'Exploring a range of supervised and unsupervised learning methods in Python.', sessions: [4, 10, 11, 12], how: 'Classification; clustering, PCA, and anomaly detection; forecasting; neural networks and embeddings.' },
+  ],
+  closing: 'Designed for those aiming for advanced roles in data analytics and machine learning, this course equips students with highly sought-after skills in today\'s data-centric business world.',
+  credits: 3,
+  offered: 'Fall, Spring',
+  prerequisite: 'Enrollment in a Sawyer Business School program (the catalog lists the eligible academic units and programs)',
+};
+
+export const recommendedPreparation = 'Basic Python and pandas. Refresher materials are provided, and Lab 0 checks the foundations early in the term.';
+
 export const outcomes = [
   { verb: 'Frame', text: 'a business question as a prediction problem — unit, target, horizon, decision — and name the baseline it must beat.' },
   { verb: 'Prepare', text: 'real data in pandas: joins, aggregation, datetime features, missing-value patterns, and a leak-proof scikit-learn Pipeline.' },

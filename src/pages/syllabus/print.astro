@@ -4,7 +4,7 @@
 // Self-contained on purpose: inline styles, no site CSS, so it prints the same from any browser.
 // It is also shared outside the class (e.g. with administrators), so it carries no links or pointers to the class website.
 import { getCollection } from 'astro:content';
-import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED } from '../../data/syllabus';
+import { description, outcomes, grading, assessments, gradeScale, materials, tools, policies, dueBySession, SYLLABUS_UPDATED, catalog, recommendedPreparation } from '../../data/syllabus';
 import { course } from '../../data/course';
 import { deadlines } from '../../data/deadlines';
 import { sessionMeta, modules, WEEKDAY, WEEKDAY_LONG, MEETING_TIME } from '../../data/schedule';
@@ -18,6 +18,9 @@ const weekly = sorted.map((s) => {
 });
 const milestones: Record<number, string> = { 5: 'Competition launches', 8: 'Competition reveal · memo due', 13: 'Final presentations · Signal Award' };
 // Shared syllabus text written for the web page; reword the few spots that point at the class website.
+// "1, 2, 3, 6" -> "1–3, 6"
+const ranges = (ns: number[]) => ns.reduce((out: number[][], n) => { const last = out[out.length - 1]; if (last && n === last[1] + 1) last[1] = n; else out.push([n, n]); return out; }, [])
+  .map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
 const offSite = (t: string) => t
   .replace(' Chapters 2 and 5 are hosted as refresher notebooks on the Start Here page (official companion code, free).', ' Official companion code is free on GitHub.')
   .replace('the notebook, slides, and explorer for every session are on this site so you can catch up', 'the notebook, slides, and explorer for every session are posted online so you can catch up');
@@ -35,24 +38,27 @@ const offSite = (t: string) => t
     @page { size: Letter; margin: 0.7in 0.75in 0.75in 0.75in; }
     * { box-sizing: border-box; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { margin: 0; color: #1a1d24; background: #fff; font: 10.5pt/1.45 "Inter", "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    body { margin: 0; color: #1a1d24; background: #fff; font: 10.5pt/1.4 "Inter", "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; }
     main { max-width: 7.2in; margin: 0 auto; padding: 0.4in 0; }
     @media print { main { padding: 0; max-width: none; } .screen-only { display: none; } }
     a { color: #0b6e8a; text-decoration: none; }
     .eyebrow { font: 600 8pt/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0b6e8a; }
     h1 { font-size: 22pt; line-height: 1.15; margin: 4pt 0 2pt; }
     .subtitle { font-size: 12pt; color: #444; margin: 0 0 12pt; }
-    h2 { font-size: 13pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #0b6e8a; break-after: avoid; }
+    h2 { font-size: 13pt; margin: 15pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #0b6e8a; break-after: avoid; }
     h2 .num { color: #0b6e8a; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10pt; margin-right: 6pt; }
     h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
     p { margin: 0 0 6pt; }
     .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; padding: 8pt 10pt; background: #f2f7f9; border-left: 3pt solid #0b6e8a; margin: 0 0 10pt; font-size: 9.5pt; }
-    .facts b { display: inline-block; min-width: 0.95in; color: #333; }
+    .facts > div { display: flex; gap: 6pt; }
+    .facts b { flex: 0 0 0.85in; color: #333; }
+    .page-break { break-before: page; }
     .note { font-size: 9pt; color: #555; }
     table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 6pt; }
     th { text-align: left; font: 600 7.5pt/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #555; border-bottom: 1pt solid #999; padding: 4pt 5pt 4pt 0; }
     td { border-bottom: 0.5pt solid #d6d6d6; padding: 4pt 6pt 4pt 0; vertical-align: top; }
     tr { break-inside: avoid; }
+    tbody.module { break-inside: avoid; }
     td.mod { padding-top: 8pt; font-weight: 700; color: #0b6e8a; border-bottom: none; }
     td.mod span { font-weight: 400; color: #555; }
     .nowrap { white-space: nowrap; }
@@ -63,6 +69,16 @@ const offSite = (t: string) => t
     .two { display: grid; grid-template-columns: 1fr 1.6in; gap: 18pt; align-items: start; }
     .block { break-inside: avoid; }
     .weight { float: right; font-weight: 700; color: #0b6e8a; }
+    .catalog { padding: 6pt 10pt 4pt; border: 0.75pt solid #cfdde3; border-radius: 3pt; background: #fbfdfe; margin: 0 0 6pt; break-inside: avoid; }
+    .catalog p { margin: 0 0 4pt; }
+    .catalog ul { margin: 2pt 0 4pt; }
+    h3 .src { font-weight: 400; font-size: 8.5pt; color: #666; margin-left: 6pt; }
+    table.map td:first-child { width: 2.1in; }
+    table.map td:nth-child(2) { width: 0.75in; }
+    .label { font: 600 7.5pt/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #555; margin: 4pt 0 1pt; }
+    .scale { font-size: 9pt; margin: 4pt 0 0; }
+    .scale .label { display: inline; margin-right: 6pt; }
+    .scale .sep { color: #aaa; margin: 0 5pt; }
     .foot { margin-top: 18pt; padding-top: 6pt; border-top: 0.5pt solid #ccc; font-size: 8.5pt; color: #666; }
   </style>
 </head>
@@ -79,13 +95,26 @@ const offSite = (t: string) => t
       <div><b>Email</b> {course.instructor.email}</div>
       <div><b>Meets</b> {WEEKDAY_LONG}s · {MEETING_TIME}</div>
       <div><b>Term</b> {course.semester}</div>
-      <div style="grid-column: 1 / -1"><b>Prerequisite</b> Sawyer Business School graduate standing; Python &amp; pandas assumed (refresher materials provided)</div>
+      <div style="grid-column: 1 / -1"><b>Prerequisite</b> {catalog.prerequisite}</div>
+      <div style="grid-column: 1 / -1"><b>Preparation</b> Recommended: {recommendedPreparation}</div>
     </div>
     <p class="note">No class Mon Oct 12 (October Break). Session 13 and final presentations meet in the exam-week slot, Mon Dec 14. No written final exam; the project is the final.</p>
   </header>
 
   <h2><span class="num">00</span>Course Description</h2>
+  <h3>Catalog description <span class="src">{catalog.source}</span></h3>
+  <div class="catalog">
+    <p>{catalog.intro}</p>
+    <ul>{catalog.topics.map((t) => <li><b>{t.name}:</b> {t.text}</li>)}</ul>
+    <p>{catalog.closing}</p>
+  </div>
+  <h3>This semester</h3>
   <p>{description}</p>
+  <h3>How this semester covers the catalog topics</h3>
+  <table class="map">
+    <thead><tr><th>Catalog topic</th><th>Sessions</th><th>Where it happens</th></tr></thead>
+    <tbody>{catalog.topics.map((t) => <tr><td><b>{t.name}</b></td><td class="nowrap">{t.sessions.length === 13 ? 'All (1–13)' : ranges(t.sessions)}</td><td>{t.how}</td></tr>)}</tbody>
+  </table>
 
   <h2><span class="num">01</span>Learning Outcomes</h2>
   <p>By December you will be able to:</p>
@@ -93,13 +122,12 @@ const offSite = (t: string) => t
     {outcomes.map((o) => <li><b>{o.verb}</b> {o.text}</li>)}
   </ul>
 
-  <h2><span class="num">02</span>Schedule</h2>
+  <h2 class="page-break"><span class="num">02</span>Schedule</h2>
   <p class="note">Thirteen Mondays in nine modules. Every session comes with a live notebook, readings, short videos, an interactive explorer, homework, and practice questions.</p>
   <table>
     <thead><tr><th>#</th><th>Date</th><th>Session</th><th>Reading before class</th><th>Due this week (Mon 11:59 PM unless noted)</th></tr></thead>
-    <tbody>
-      {modules.map((m) => (
-        <>
+    {modules.map((m) => (
+        <tbody class="module">
           <tr><td class="mod" colspan="5">{m.name} <span>· {m.blurb}</span></td></tr>
           {m.sessions.map((n) => { const w = weekly.find((x) => x.n === n)!; return (
             <tr>
@@ -109,9 +137,8 @@ const offSite = (t: string) => t
               <td>{w.reading}</td>
               <td>{w.due || '—'}</td>
             </tr>); })}
-        </>
+        </tbody>
       ))}
-    </tbody>
   </table>
 
   <h2><span class="num">03</span>Deadlines</h2>
@@ -126,15 +153,12 @@ const offSite = (t: string) => t
   </table>
 
   <h2><span class="num">04</span>Grading</h2>
-  <div class="two block">
+  <div class="block">
     <table>
       <thead><tr><th>Component</th><th style="text-align:right">Weight</th></tr></thead>
       <tbody>{grading.map((g) => <tr><td>{g.component}</td><td style="text-align:right"><b>{g.weight}%</b></td></tr>)}</tbody>
     </table>
-    <table>
-      <thead><tr><th>Letter</th><th style="text-align:right">Range</th></tr></thead>
-      <tbody>{gradeScale.map(([l, r]) => <tr><td>{l}</td><td style="text-align:right">{r}</td></tr>)}</tbody>
-    </table>
+    <p class="scale"><span class="label">Letter grades</span> {gradeScale.map(([l, r], i) => <>{i > 0 && <span class="sep">·</span>}<b>{l}</b> {r}</>)}</p>
   </div>
 
   <h2><span class="num">05</span>Assessments</h2>
@@ -142,8 +166,9 @@ const offSite = (t: string) => t
     <div>
       <h3>{a.name} <span class="weight">{a.weight}%</span></h3>
       <p>{a.what}</p>
+      <p class="label">Graded on</p>
       <ul>{a.rubric.map((r) => <li>{r}</li>)}</ul>
-      {a.items && <ul>{a.items.map((it) => <li>{it.label}, due {it.due}</li>)}</ul>}
+      {a.items && <><p class="label">Assignments</p><ul>{a.items.map((it) => <li>{it.label}, due {it.due}</li>)}</ul></>}
     </div>
   ))}
 
