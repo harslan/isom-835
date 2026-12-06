@@ -2,7 +2,7 @@
   "number": 12,
   "slug": "session-12",
   "title": "Neural Networks, Embeddings & LLMs as Features",
-  "subtitle": "A multilayer perceptron on tabular data (and why it usually loses to boosting), text as features — TF-IDF, sentence embeddings, zero-shot LLM labels — and the AI-assisted analyst's workflow: generate, verify, own",
+  "subtitle": "A neural network raced honestly against boosting on Telco, a model that learns to read 3,000 real customer reviews (a bag of words, then sentence embeddings), search by meaning, zero-shot LLM labels, the four checks for any AI-written notebook, and paired dry runs for Dec 14",
   "duration": "150 Minutes",
   "icon": "brain",
   "tags": [
@@ -12,107 +12,122 @@
   ],
   "objectives": [
     {
-      "title": "Train a Neural Network and Know When Not To",
-      "description": "MLPClassifier on Telco: layers, activations, epochs, and the honest result — on a 7,000-row table it ties logistic regression and loses to boosting. Neural nets earn their keep on text, images, and sequences."
+      "title": "Meet a Neural Network, Then Race It Honestly",
+      "description": "A neural network is a committee of tiny logistic regressions. On 7,043 Telco customers one neuron scores AUC 0.850, a 64→32 network 0.840, boosting 0.846: a tie. A 49,000-weight brain memorizes (0.99 on the past, 0.75 on the future)."
     },
     {
-      "title": "Turn Text Into Features Three Ways",
-      "description": "TF-IDF (counts), sentence embeddings (meaning), and zero-shot LLM labels (judgment). Same reviews, three feature sets, three price points — and a clear winner for each budget."
+      "title": "Teach a Model to Read",
+      "description": "3,000 real one-sentence reviews (Amazon, Yelp, IMDB). A bag of words gets 81% right and you can read why, but calls \"Not bad at all\" unhappy. Sentence embeddings turn each review into 384 numbers that carry meaning."
     },
     {
-      "title": "Use LLM Embeddings Inside a Tabular Model",
-      "description": "Embed the free-text column, append it to the structured features, and let gradient boosting use both. The 2025 evidence: biggest gains on small, imbalanced, or text-rich problems."
+      "title": "Search by Meaning, or Just Ask an AI",
+      "description": "Embeddings find reviews that mean the same thing with no words in common: the R in RAG. Zero-shot LLM labels need no training data but cost a call per review. Pick by volume, budget and auditability."
     },
     {
-      "title": "Work With an AI Coding Assistant Without Losing the Plot",
-      "description": "Colab's Data Science Agent, Jupyter AI, Claude Code: generate the boilerplate, then verify the split, the leakage, and the metric yourself. The analyst who can't explain the cell didn't write it."
+      "title": "Generate, Verify, Own",
+      "description": "An AI writes a churn notebook and calls it \"80% accurate\". Always saying \"stays\" is already 73.5%. The four checks for any notebook: the split, the leakage, the metric, the baseline."
     }
   ],
   "agenda": [
     {
-      "time": "5:00 PM - 5:20 PM",
-      "title": "Project Check-In & What a Neural Network Is",
-      "duration": "20 minutes",
-      "description": "Where every project stands after Milestone 3, then the model everyone has heard of: layers of weighted sums and nonlinear activations, trained by gradient descent on a loss. A logistic regression is a neural network with no hidden layer. MLPClassifier makes it three lines.",
+      "time": "5:00 PM - 5:10 PM",
+      "title": "Milestone 4 Check-In & Tonight's Two Halves",
+      "duration": "10 minutes",
+      "description": "Draft slides were due at 5:00 PM. Tonight: three short parts until 6:35, a break, then paired dry runs.",
       "bulletPoints": [
-        "Scale the inputs — a neural net is more sensitive to scale than kNN",
-        "Hidden layers, learning rate, epochs, early stopping: the same overfitting story, new vocabulary"
+        "Milestone 4 PDF not on Canvas yet? Upload it during the break"
       ],
       "isBreak": false
     },
     {
-      "time": "5:20 PM - 5:40 PM",
-      "title": "MLP vs. Boosting on Tabular Data — The Honest Result",
-      "duration": "20 minutes",
-      "description": "MLPClassifier on the Telco pipeline: AUC within a point of logistic regression, below the boosted model, three times slower to tune. This is the Grinsztajn result on a business table. Then where neural nets win: text, images, audio, sequences — anything without a fixed set of columns.",
-      "bulletPoints": [
-        "On tabular business data, reach for boosting first and a TFM second; a plain MLP is rarely the answer",
-        "Deep learning's real gift to tabular work is embeddings — dense vectors for text and categories"
-      ],
-      "isBreak": false
-    },
-    {
-      "time": "5:40 PM - 6:05 PM",
-      "title": "Text as Features I: TF-IDF and Sentence Embeddings",
+      "time": "5:10 PM - 5:35 PM",
+      "title": "Meet a Neural Network, Then Race It Honestly",
       "duration": "25 minutes",
-      "description": "Meet the data: Amazon product reviews, binary sentiment. TfidfVectorizer + logistic regression is a 30-second baseline that reaches ~88% accuracy. A sentence-transformer (all-MiniLM-L6-v2) turns each review into a 384-number vector that captures meaning, not just words — and a logistic regression on those vectors does about as well with a fraction of the features.",
+      "description": "One neuron is a logistic regression; a neural network is a committee of them, trained by gradient descent. The honest race on Telco: a tie at AUC 0.84–0.85. A brain too big memorizes: 0.99 on the past, 0.75 on the future.",
       "bulletPoints": [
-        "TF-IDF: sparse, fast, interpretable (read the coefficients); embeddings: dense, semantic, transferable",
-        "Embeddings are the bridge between deep learning and every model you already know"
+        "On a business table, start with boosting or logistic regression",
+        "Neural networks win where the data has no columns: text, images, sound"
       ],
       "isBreak": false
     },
     {
-      "time": "6:05 PM - 6:15 PM",
+      "time": "5:35 PM - 6:15 PM",
+      "title": "Teaching a Model to Read",
+      "duration": "40 minutes",
+      "description": "3,000 real customer reviews. A bag of words with TF-IDF gets 81% right and you can read the words; it calls \"Not bad at all\" unhappy because \"not\" is its strongest unhappy word. Sentence embeddings (384 numbers of meaning), search by meaning, and zero-shot LLM labels.",
+      "bulletPoints": [
+        "A neural network's best gift to an analyst is often the columns, not the model",
+        "Embeddings power semantic search, the R in RAG"
+      ],
+      "isBreak": false
+    },
+    {
+      "time": "6:15 PM - 6:35 PM",
+      "title": "The AI-Assisted Analyst: Generate, Verify, Own",
+      "duration": "20 minutes",
+      "description": "An assistant writes a churn notebook and declares it \"80% accurate\". Find three problems before running it. Then the four checks with Telco's real numbers: a 73.5% baseline, 56% of leavers caught, a scaler fit before the split.",
+      "bulletPoints": [
+        "The four checks: the split, the leakage, the metric, the baseline",
+        "If you can't explain a cell without the assistant, you didn't write it"
+      ],
+      "isBreak": false
+    },
+    {
+      "time": "6:35 PM - 6:45 PM",
       "title": "Break",
       "duration": "10 minutes",
-      "description": "Stretch, coffee, last project questions.",
+      "description": "Upload the Milestone 4 PDF if it isn't on Canvas yet, and find your partner team.",
       "bulletPoints": [],
       "isBreak": true
     },
     {
-      "time": "6:15 PM - 6:45 PM",
-      "title": "Text as Features II: Zero-Shot LLM Labels & Embeddings Inside Boosting",
-      "duration": "30 minutes",
-      "description": "Ask an LLM to label 200 reviews with no training data: accuracy near the trained models, at a cost per call. Then the practical pattern: embed the free-text 'reason for contact' column in a churn table, append it to the structured features, and let boosting use both. The evidence says this helps most when the table is small or the text carries what the columns don't.",
+      "time": "6:45 PM - 7:25 PM",
+      "title": "Dry Runs: Teams Pair Up",
+      "duration": "40 minutes",
+      "description": "Four minutes each with the Milestone 4 slides, two minutes of feedback (one thing that worked, the one thing to fix), swap, then a new partner if time allows. Listeners check the five beats. Zoom teams share their screen in a breakout room. Written notes on every PDF before Dec 14.",
       "bulletPoints": [
-        "LLMs are competitive zero-shot on small, simple classification and fall behind tuned models as complexity grows (LLMTabBench, 2026)",
-        "Cost, latency, and privacy decide: embeddings once, LLM calls sparingly, boosting for the decision"
+        "The slides have a dry-run timer: S to start, R to reset, 2 for feedback"
       ],
       "isBreak": false
     },
     {
-      "time": "6:45 PM - 7:15 PM",
-      "title": "The AI-Assisted Analyst: Generate, Verify, Own",
-      "duration": "30 minutes",
-      "description": "Live: Colab's Data Science Agent builds a churn notebook from a prompt in two minutes. We read it together and find what it got wrong — the split after the scaler, the leaked column, the metric it chose. Then the workflow that works: let the assistant draft, verify the four things that matter, and be able to explain every cell in the presentation.",
+      "time": "7:25 PM - 7:30 PM",
+      "title": "Final Week",
+      "duration": "5 minutes",
+      "description": "Project notebook, 2-page decision memo and repo link due Mon Dec 14 at 5:00 PM on Canvas; presentations that evening, 8 minutes plus 2 for questions.",
       "bulletPoints": [
-        "The four things to verify in any AI-written notebook: the split, the leakage, the metric, the baseline",
-        "Claude Code and Jupyter AI can edit notebooks directly — the analyst's job shifts from typing to judging"
-      ],
-      "isBreak": false
-    },
-    {
-      "time": "7:15 PM - 7:30 PM",
-      "title": "Dry Runs in Pairs & Final Week",
-      "duration": "15 minutes",
-      "description": "Teams pair up: four minutes each with the Milestone 4 slides, two minutes of feedback on the one thing to fix. Then the map is complete: tabular → boosting and TFMs; text → embeddings and LLMs; time → lags and foundation models; everything → honest validation and a decision. Next Monday: ship it, then present.",
-      "bulletPoints": [
-        "Project notebook + 2-page decision memo + repo link due Mon Dec 14, 5:00 PM on Canvas — the start of the exam-week slot",
-        "Presentations Mon Dec 14, 8 minutes + 2 minutes Q&A per team, order posted Friday"
+        "Run the four checks on your own notebook before you submit"
       ],
       "isBreak": false
     }
   ],
   "resources": [
     {
-      "title": "Session 12 Notebook — Neural Nets, Embeddings & LLMs as Features",
+      "title": "Session 12 Slides — Neural Nets, Text & the AI-Assisted Analyst",
+      "url": "/session-12/slides.html",
+      "description": "The deck from class: a neural network with signals flowing through it, the honest race on Telco, the brain too big for the job, words in a bag, where the bag breaks, an illustrated map of meaning, search by meaning, the AI-written notebook with three hidden problems, and a dry-run timer (S start, R reset, 2 for feedback). Arrow keys to navigate, F for fullscreen, N for speaker notes.",
+      "icon": "presentation",
+      "badge": "Slides",
+      "badgeType": "interactive",
+      "linkText": "Open slides"
+    },
+    {
+      "title": "Session 12 Notebook — Neural Nets, Text & the AI-Assisted Analyst",
       "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-12/ISOM835_Session12_NeuralNets_Embeddings_LLMs.ipynb",
-      "description": "MLPClassifier vs. boosting on Telco, TF-IDF vs. sentence embeddings on Amazon reviews, an optional zero-shot Claude cell, embeddings appended to a tabular model, and a checklist for verifying AI-generated notebooks.",
+      "description": "Written for first-timers: eleven steps. Draw a neural network, race it against logistic regression and boosting on Telco, watch a brain too big memorize, turn 3,000 real reviews into a bag of words and then into sentence embeddings, test six tricky reviews, search by meaning, optionally ask an AI to label reviews with no training, audit an AI-written notebook with the four checks, and the five-beat dry-run checklist. Every step says what the cell does and how to read the output. Runs in about a minute.",
       "icon": "code",
       "badge": "Hands-On",
       "badgeType": "interactive",
       "linkText": "Open in Colab"
+    },
+    {
+      "title": "Sentiment Labelled Sentences — the dataset (UCI)",
+      "url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+      "description": "Kotzias et al. (KDD 2015): 3,000 one-sentence reviews from Amazon, Yelp and IMDB, 1,000 each, half positive and half negative (CC BY 4.0). Hosted in our course repo so it loads in Colab in a second.",
+      "icon": "database",
+      "badge": "Data",
+      "badgeType": "reference",
+      "linkText": "Open the dataset page"
     },
     {
       "title": "3Blue1Brown — Neural Networks (video series)",
@@ -131,15 +146,6 @@
       "badge": "Tool",
       "badgeType": "tool",
       "linkText": "Open the docs"
-    },
-    {
-      "title": "Amazon Polarity — the dataset (Hugging Face)",
-      "url": "https://huggingface.co/datasets/fancyzhx/amazon_polarity",
-      "description": "3.6 million Amazon reviews labeled positive/negative. We use a 5,000-review slice; the datasets library streams it with no login.",
-      "icon": "message-square-text",
-      "badge": "Data",
-      "badgeType": "reference",
-      "linkText": "Open the dataset card"
     },
     {
       "title": "TensorFlow Playground",
@@ -219,44 +225,44 @@
       "number": 1,
       "icon": "brain",
       "title": "Three Ways to Read a Review",
-      "description": "5,000 Amazon reviews, positive or negative. Build TF-IDF + logistic regression, then sentence-embeddings + logistic regression, compare accuracy and feature counts, and (optionally) ask an LLM to label 100 of them zero-shot.",
+      "description": "3,000 real one-sentence reviews, happy or unhappy. Build a bag of words with TF-IDF, then sentence embeddings, compare accuracy on the same split, test the reviews the bag gets wrong, and (optionally) ask an AI to label 30 of them zero-shot.",
       "steps": [
         {
-          "title": "Load a slice",
-          "description": "datasets.load_dataset('fancyzhx/amazon_polarity', split='train[:5000]'). Stratified 80/20 split on the label."
+          "title": "Load and split",
+          "description": "reviews_sentences.tsv.gz from the course repo (quoting=3, because quotes are just text). Stratified 75/25 split on positive."
         },
         {
-          "title": "Counts: TF-IDF",
-          "description": "TfidfVectorizer(ngram_range=(1,2), min_df=3) → LogisticRegression. Accuracy, and the ten most positive and negative n-grams from the coefficients."
+          "title": "Counts: a bag of words",
+          "description": "TfidfVectorizer(ngram_range=(1, 2), min_df=2) → LogisticRegression. About 81% right; read the words with the biggest weights."
         },
         {
           "title": "Meaning: embeddings",
-          "description": "SentenceTransformer('all-MiniLM-L6-v2').encode() on the same texts → 384 features → LogisticRegression. Accuracy vs. TF-IDF; note the feature count."
+          "description": "SentenceTransformer('all-MiniLM-L6-v2').encode() → 384 numbers per review → the same LogisticRegression. Compare accuracy, then the tricky reviews."
         },
         {
           "title": "Judgment: zero-shot (optional)",
-          "description": "With an API key, ask Claude to label 100 test reviews 'positive' or 'negative'. Accuracy vs. the two trained models, and the cost per 1,000 reviews."
+          "description": "Ask Colab's built-in AI, or Claude with a key, to label 30 test reviews. Accuracy against the two trained models, and the seconds per review."
         }
       ],
       "codeBlock": {
         "language": "python",
-        "code": "from datasets import load_dataset\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score\nfrom sentence_transformers import SentenceTransformer\n\nds = load_dataset('fancyzhx/amazon_polarity', split='train[:5000]')\ntexts, labels = ds['content'], ds['label']\nX_tr, X_te, y_tr, y_te = train_test_split(texts, labels, test_size=0.2, stratify=labels, random_state=835)\n\n# 1) Counts: TF-IDF\ntfidf = TfidfVectorizer(ngram_range=(1, 2), min_df=3, sublinear_tf=True)\nclf = LogisticRegression(max_iter=2000, C=3).fit(tfidf.fit_transform(X_tr), y_tr)\nprint(f'TF-IDF + logistic: {accuracy_score(y_te, clf.predict(tfidf.transform(X_te))):.3f}  ({len(tfidf.vocabulary_):,} features)')\n\n# 2) Meaning: sentence embeddings (downloads a 90MB model once)\nenc = SentenceTransformer('all-MiniLM-L6-v2')\nE_tr, E_te = enc.encode(X_tr, batch_size=128, show_progress_bar=False), enc.encode(X_te, batch_size=128, show_progress_bar=False)\nclf2 = LogisticRegression(max_iter=2000).fit(E_tr, y_tr)\nprint(f'embeddings + logistic: {accuracy_score(y_te, clf2.predict(E_te)):.3f}  ({E_tr.shape[1]} features)')\n\n# 3) Judgment: zero-shot LLM labels — optional, needs ANTHROPIC_API_KEY; see the notebook"
+        "code": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score\n\nreviews = pd.read_csv('https://raw.githubusercontent.com/harslan/isom-835/master/public/data/reviews_sentences.tsv.gz', sep='\\t', quoting=3)\nR_tr, R_te = train_test_split(reviews, test_size=0.25, stratify=reviews['positive'], random_state=835)\n\n# 1) Words in a bag: TF-IDF + logistic regression\ntfidf = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)\nwords = LogisticRegression(max_iter=3000, C=4).fit(tfidf.fit_transform(R_tr['text']), R_tr['positive'])\nprint(f\"bag of words: {accuracy_score(R_te['positive'], words.predict(tfidf.transform(R_te['text']))):.1%}\")\n\n# 2) Meaning: sentence embeddings (preinstalled in Colab; downloads a 90 MB model once)\nfrom sentence_transformers import SentenceTransformer\nenc = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\nE_tr, E_te = enc.encode(list(R_tr['text'])), enc.encode(list(R_te['text']))\nmeaning = LogisticRegression(max_iter=3000, C=2).fit(E_tr, R_tr['positive'])\nprint(f\"embeddings:   {accuracy_score(R_te['positive'], meaning.predict(E_te)):.1%}\")\n\n# 3) The test the bag fails\ntricky = ['Not bad at all, I would buy it again.', 'Nothing to complain about.']\nprint(words.predict_proba(tfidf.transform(tricky))[:, 1].round(2), meaning.predict_proba(enc.encode(tricky))[:, 1].round(2))"
       },
-      "discussionNote": "Three feature sets, three price points. TF-IDF is free and you can read its coefficients — 'waste of money' and 'highly recommend' sit at the two extremes. Embeddings cost one model download and capture meaning TF-IDF cannot ('not bad at all'). The LLM costs a call per review and needs no training data at all — the right tool for the first week of a project, the wrong tool for scoring a million reviews a day. <em>The 2026 analyst picks by budget and volume, and usually ends up with embeddings feeding a model they can validate.</em>"
+      "discussionNote": "Three feature sets, three price points. The bag of words is free, instant and readable, and it gives \"Not bad at all, I would buy it again\" a 1% chance of being happy because \"not\" is its strongest unhappy word. Embeddings cost one model download and capture how people really talk. The LLM needs no training data and costs a call per review: the right tool for labeling a first batch, the wrong tool for a million reviews a day. <em>Most real business text ends up as embeddings feeding a model you can validate.</em>"
     }
   ],
   "takeaways": [
     {
       "icon": "brain",
-      "text": "A neural network is <strong>stacked weighted sums with nonlinearities, trained by gradient descent</strong>. On a business table it rarely beats boosting; it wins on text, images, and sequences — anything without fixed columns."
+      "text": "A neural network is <strong>a committee of tiny logistic regressions, trained by gradient descent</strong>. On Telco it ties (0.850 vs 0.840 vs 0.846); a brain too big memorizes. It wins on text, images and sound."
     },
     {
       "icon": "message-square-text",
-      "text": "<strong>Text becomes features three ways:</strong> TF-IDF (counts, interpretable), sentence embeddings (meaning, transferable), zero-shot LLM labels (judgment, per-call cost). Embeddings appended to a tabular model are the practical 2026 pattern."
+      "text": "<strong>Text becomes numbers three ways:</strong> a bag of words (fast, readable, blind to \"not bad\"), sentence embeddings (meaning, and search by meaning), zero-shot LLM labels (no training, a cost per call)."
     },
     {
       "icon": "bot",
-      "text": "<strong>Generate, verify, own.</strong> Let an AI assistant draft the notebook, then check the split, the leakage, the metric, and the baseline yourself — and be able to explain every cell without it."
+      "text": "<strong>Generate, verify, own.</strong> An \"80% accurate\" churn model is 6.5 points better than always saying \"stays\". Check the split, the leakage, the metric and the baseline on every notebook, especially the ones an AI wrote."
     }
   ],
   "homework": [

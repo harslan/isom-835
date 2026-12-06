@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISOM 835 · Session 12 · Neural Nets, Text & the AI-Assisted Analyst</title>
+<meta name="description" content="Session 12 slides for ISOM 835: what a neural network is, an honest race against boosting on Telco, teaching a model to read 3,000 customer reviews with a bag of words and sentence embeddings, search by meaning, zero-shot LLM labels, the four checks for AI-written notebooks, and the paired dry runs with a timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #07090f; --bg2: #0c0f17; --card: #0f131c; --text: #eef2f7; --text2: #a3adbd; --muted: #5f6a7d;
+          --teal: #2ee6c5; --peri: #7c8cff; --coral: #ff6b8b; --lime: #7ee787; --amber: #f5a524; --border: rgba(200,220,255,0.09); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; overflow: hidden; }
+  .slide { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6vh 8vw; gap: 3vh; }
+  .slide.active { display: flex; animation: fadeIn 0.45s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.7rem, 1.2vw, 0.95rem); letter-spacing: 4px; text-transform: uppercase; color: var(--teal); }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.08; }
+  h2 { font-size: clamp(1.8rem, 4.5vw, 3.4rem); font-weight: 800; line-height: 1.12; }
+  .grad { background: linear-gradient(90deg, var(--teal), var(--peri)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--text2); max-width: 900px; line-height: 1.55; }
+  .big { font-size: clamp(3.2rem, 11vw, 8.5rem); font-weight: 800; line-height: 1; }
+  .cards { display: flex; gap: 1.4vw; flex-wrap: wrap; justify-content: center; max-width: 1240px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 2.4vh 1.6vw; min-width: 220px; max-width: 330px; flex: 1; text-align: left; }
+  .card .label { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .card .title { font-weight: 700; font-size: clamp(0.95rem, 1.5vw, 1.2rem); margin-bottom: 8px; }
+  .card p { color: var(--text2); font-size: clamp(0.8rem, 1.2vw, 0.95rem); line-height: 1.5; }
+  .num { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; background: linear-gradient(135deg, var(--teal), var(--peri)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  pre { background: #0a0d15; border: 1px solid var(--border); border-radius: 14px; padding: 2.6vh 2vw; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.72rem, 1.3vw, 1.02rem); line-height: 1.6; color: #d8dee9; max-width: 940px; overflow: auto; }
+  pre .c { color: #6a737d; } pre .k { color: #ff7b72; } pre .s { color: #a5d6ff; } pre .f { color: #d2a8ff; }
+  .hud { position: fixed; bottom: 18px; right: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); z-index: 10; }
+  .brand { position: fixed; bottom: 18px; left: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); letter-spacing: 2px; z-index: 10; }
+  .bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--teal), var(--peri)); transition: width 0.3s ease; z-index: 10; }
+  ul.list { text-align: left; max-width: 900px; color: var(--text2); font-size: clamp(0.95rem, 1.8vw, 1.3rem); line-height: 1.7; list-style: none; }
+  ul.list li { padding-left: 1.6em; position: relative; margin-bottom: 1.2vh; }
+  ul.list li::before { content: "▸"; position: absolute; left: 0; color: var(--teal); }
+  .pill { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.7rem, 1.1vw, 0.9rem); letter-spacing: 2px; padding: 8px 20px; border: 1px solid var(--teal); border-radius: 999px; color: var(--teal); }
+  .t { color: var(--teal); } .p { color: var(--peri); } .co { color: var(--coral); } .li { color: var(--lime); } .am { color: var(--amber); }
+  .row { display: flex; gap: 3vw; align-items: center; justify-content: center; flex-wrap: wrap; }
+  table.cm { border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.85rem, 1.6vw, 1.25rem); }
+  table.cm td, table.cm th { padding: 1.6vh 2.4vw; border: 1px solid var(--border); }
+  table.cm th { color: var(--muted); font-weight: 400; font-size: 0.8em; }
+  table.cm .g { background: rgba(126,231,135,0.12); color: var(--lime); } table.cm .b { background: rgba(255,107,139,0.14); color: var(--coral); } table.cm .a { background: rgba(245,165,36,0.12); color: var(--amber); }
+  .bars { display: flex; gap: 2.5vw; align-items: flex-end; height: 34vh; }
+  .bars div { width: clamp(70px, 9vw, 130px); background: linear-gradient(180deg, var(--teal), var(--peri)); border-radius: 10px 10px 4px 4px; position: relative; }
+  .bars div span { position: absolute; top: -2.6em; left: 0; right: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+  .bars div small { position: absolute; bottom: -2.4em; left: 0; right: 0; color: var(--text2); font-size: 0.8rem; }
+  .notes { display: none; position: fixed; left: 24px; right: 24px; bottom: 48px; background: rgba(15,19,28,0.96); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 0.85rem; color: var(--text2); text-align: left; z-index: 20; }
+  body.shownotes .notes { display: block; }
+  .timeline { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.6vw; max-width: 1300px; width: 100%; }
+  .timeline div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4vh 0.6vw; font-size: clamp(0.62rem, 1vw, 0.85rem); color: var(--text2); }
+  .timeline div b { display: block; color: var(--text); font-size: 1.05em; margin-bottom: 4px; }
+  .timeline div i { display: block; font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 0.8em; color: var(--teal); margin-bottom: 4px; }
+
+  img.chart { display: block; max-width: min(92vw, 1100px); max-height: 50vh; width: auto; height: auto; border-radius: 14px; }
+  table.cm td { text-align: center; }
+  table.cm.small td, table.cm.small th { padding: 1.1vh 1.5vw; font-size: clamp(0.75rem, 1.35vw, 1.05rem); }
+  .card p { font-size: clamp(0.95rem, 1.45vw, 1.2rem); }
+  .card .label { font-size: clamp(0.72rem, 0.95vw, 0.9rem); }
+  .card .title { font-size: clamp(1.05rem, 1.7vw, 1.35rem); }
+  .card p.real { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.72rem, 1vw, 0.9rem); color: var(--amber); margin-top: 8px; }
+  svg text { font-family: Manrope, sans-serif; }
+
+  .q { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.8rem, 1.3vw, 1.05rem); letter-spacing: 3px; text-transform: uppercase; color: var(--amber); }
+  .folds { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 0.7vh 0.5vw; width: min(86vw, 900px); align-items: center; font-size: clamp(0.8rem, 1.3vw, 1.05rem); }
+  .folds span { color: var(--text2); font-family: 'IBM Plex Mono', monospace; padding-right: 1vw; text-align: right; }
+  .folds div { border-radius: 8px; padding: 1.1vh 0; background: rgba(124,140,255,0.16); color: #aab4ff; }
+  .folds div.x { background: var(--coral); color: #1a0810; font-weight: 800; }
+  .rc { display: grid; grid-template-columns: minmax(250px, 1.25fr) 2fr auto; gap: 0.9vh 1.2vw; width: min(90vw, 1050px); align-items: center; text-align: left; font-size: clamp(0.85rem, 1.45vw, 1.15rem); }
+  .rc .n { color: var(--text2); } .rc .n b { color: var(--text); }
+  .rc .track { position: relative; height: 3.2vh; background: rgba(200,220,255,0.04); border-radius: 6px; }
+  .rc .track i { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+  .rc .v { font-family: 'IBM Plex Mono', monospace; font-weight: 700; text-align: right; min-width: 4.5em; }
+  .hb { display: grid; grid-template-columns: auto 1fr auto; gap: 1vh 1.2vw; width: min(86vw, 900px); align-items: center; font-size: clamp(0.85rem, 1.45vw, 1.15rem); text-align: right; }
+  .hb .track { height: 3vh; } .hb .track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--peri), var(--teal)); }
+  .hb .v { font-family: 'IBM Plex Mono', monospace; color: var(--text2); }
+  .piles { display: flex; width: min(88vw, 1000px); height: 11vh; border-radius: 14px; overflow: hidden; font-weight: 800; font-size: clamp(0.9rem, 1.7vw, 1.4rem); }
+  .piles div { display: flex; align-items: center; justify-content: center; color: #07090f; }
+  .card.label-card { border-style: dashed; }
+  .mc { text-align: left; width: min(90vw, 1040px); background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 2.2vh 2vw; font-size: clamp(0.85rem, 1.45vw, 1.2rem); line-height: 1.6; color: var(--text2); }
+  .mc b { color: var(--text); } .mc .h { font-family: 'IBM Plex Mono', monospace; letter-spacing: 2px; color: var(--teal); font-size: 0.85em; text-transform: uppercase; }
+</style>
+<style>
+  .seg4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; max-width: 1400px; width: 100%; }
+  .seg4 .card { max-width: none; min-width: 0; }
+  .quote { font-size: clamp(1.15rem, 2.3vw, 1.75rem); line-height: 1.5; max-width: 980px; color: var(--text); border-left: 4px solid var(--amber); padding: 1vh 2vw; text-align: left; font-style: italic; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; max-width: 1250px; }
+  .steps .card { max-width: none; min-width: 0; }
+  .play { font-size: clamp(3rem, 8vw, 6rem); }
+  table.cm.left td:first-child { text-align: left; }
+  .hbars { display: grid; grid-template-columns: auto 1fr auto; gap: 1.2vh 1.2vw; width: min(86vw, 950px); align-items: center; font-size: clamp(0.85rem, 1.5vw, 1.2rem); text-align: right; }
+  .hbars .track { height: 3.4vh; background: rgba(200,220,255,0.04); border-radius: 6px; } .hbars .track i { display: block; height: 100%; border-radius: 6px; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .hbars .v { font-family: 'IBM Plex Mono', monospace; color: var(--text); text-align: left; min-width: 5em; }
+  .tiny { font-size: clamp(0.75rem, 1.1vw, 0.95rem); color: var(--muted); }
+  canvas.viz { width: min(88vw, 1080px); height: 52vh; display: block; }
+  canvas.viz.wide { width: min(92vw, 1250px); }
+  canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; pointer-events: none; z-index: 0; }
+  .slide > *:not(canvas.bg) { position: relative; z-index: 1; }
+  svg.viz { width: min(88vw, 1080px); height: 50vh; display: block; overflow: visible; }
+  svg.viz text { fill: var(--text2); font-family: 'IBM Plex Mono', monospace; }
+  .waffles { display: flex; gap: 5vw; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: clamp(180px, 22vw, 300px); }
+  .waffle span { aspect-ratio: 1; border-radius: 4px; background: rgba(200,220,255,0.06); transform: scale(0.3); opacity: 0; transition: transform .35s ease, opacity .35s ease, background .35s ease; }
+  .waffle span.on { transform: none; opacity: 1; }
+  .wcap { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.75rem, 1.1vw, 0.95rem); color: var(--text2); margin-top: 1.2vh; letter-spacing: 1px; text-transform: uppercase; }
+  .persona { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 2.2vh 1.3vw; text-align: left; border-top: 4px solid var(--c); }
+  .persona .who { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.65rem, 0.9vw, 0.8rem); color: var(--c); letter-spacing: 2px; text-transform: uppercase; }
+  .persona .id { font-weight: 800; font-size: clamp(1.05rem, 1.9vw, 1.5rem); margin: 6px 0 2px; }
+  .persona .meta { color: var(--text2); font-size: clamp(0.8rem, 1.25vw, 1.05rem); margin-bottom: 1.2vh; line-height: 1.45; }
+  .persona .basket { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.7rem, 1.1vw, 0.95rem); color: var(--text); line-height: 1.7; border-top: 1px dashed var(--border); padding-top: 1vh; }
+  .persona .basket b { color: var(--c); }
+  .persona .act { margin-top: 1.2vh; font-size: clamp(0.8rem, 1.2vw, 1.02rem); color: var(--text2); }
+  .persona .act b { color: var(--text); }
+  .legend { display: flex; gap: 2vw; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.7rem, 1vw, 0.9rem); color: var(--text2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .vs { display: flex; gap: 3vw; align-items: center; justify-content: center; }
+  .vs .big { font-size: clamp(2.4rem, 6vw, 4.6rem); }
+</style>
+
+<style>
+  .lagrow { display: flex; gap: 3px; justify-content: center; }
+  .lagrow span { width: clamp(14px, 1.6vw, 24px); height: 5vh; border-radius: 4px; background: rgba(126,231,135,0.15); }
+  .lagrow span.tm { background: rgba(124,140,255,0.12); }
+  .rule { font-size: clamp(1.15rem, 2.3vw, 1.7rem); line-height: 1.5; max-width: 980px; color: var(--text); border-left: 4px solid var(--teal); padding: 1vh 2vw; text-align: left; }
+  .rule b { color: var(--teal); }
+</style>
+<style>
+  .chips { display: flex; flex-wrap: wrap; gap: 0.8vw; justify-content: center; max-width: 1000px; }
+  .chips span { font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.8rem, 1.4vw, 1.1rem); padding: 0.8vh 1.2vw; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+  .chips.up span { color: var(--lime); border-color: rgba(126,231,135,0.35); } .chips.down span { color: var(--coral); border-color: rgba(255,107,139,0.35); }
+  table.cm td.wrong { background: rgba(255,107,139,0.16); color: var(--coral); font-weight: 700; }
+  table.cm td.right { color: var(--lime); }
+  .clock { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: clamp(5rem, 20vw, 15rem); line-height: 1; letter-spacing: -4px; }
+  .claim { font-size: clamp(1rem, 1.9vw, 1.45rem); color: var(--amber); font-style: italic; max-width: 900px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; width: min(92vw, 1200px); }
+  .two .card { max-width: none; }
+  .review { font-size: clamp(1rem, 1.8vw, 1.4rem); color: var(--text); line-height: 1.45; }
+  .review small { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.65em; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="brand">ISOM 835 · SESSION 12</div>
+<div class="hud" id="hud"></div>
+
+<section class="slide active" data-notes="Last teaching night before the presentations. Behind the title: a small neural network with signals flowing through it. Tonight has two halves: until about 6:35 we learn, then break, then the dry runs that Milestone 4 was for. Everyone uploaded draft slides by 5? Quick show of hands.">
+  <canvas class="bg" data-v="net"></canvas>
+  <div class="kicker">ISOM 835 · Session 12 · Mon Dec 7</div>
+  <h1>Neural nets, <span class="grad">text</span><br>& the AI-assisted analyst</h1>
+  <p class="sub">Meet a neural network, race it honestly, teach a model to read customer reviews, and learn the one job AI can't do for you</p>
+  <div class="pill">Prof. Hasan Arslan · 5:00–7:30 PM</div>
+</section>
+
+<section class="slide" data-notes="Tonight's shape. First half: three short parts, each with a notebook step. Break around 6:35. Second half: dry runs, teams paired, four minutes each plus two minutes of feedback, then swap. Milestone 4 was due at 5: if your PDF isn't on Canvas yet, upload it during the break. Final everything on Dec 14 at 5 PM.">
+  <div class="kicker">Tonight</div>
+  <h2>Two halves</h2>
+  <div class="cards">
+    <div class="card"><div class="label">5:00 – 6:35</div><div class="title">Learn</div><p>Part 1: meet a neural network<br>Part 2: teach a model to read<br>Part 3: generate, verify, own</p></div>
+    <div class="card"><div class="label">6:35 – 6:45</div><div class="title">Break</div><p>Milestone 4 PDF not on Canvas yet? Upload it now.</p></div>
+    <div class="card"><div class="label">6:45 – 7:25</div><div class="title">Dry runs</div><p>Teams pair up. 4 minutes each, 2 minutes of feedback, swap.</p></div>
+    <div class="card"><div class="label">7:25 – 7:30</div><div class="title">Final week</div><p>Everything due Mon Dec 14, 5:00 PM. Presentations that evening.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="The map. Each step in the notebook answers one question. Open the Session 12 notebook in Colab now and run the first two cells while I talk.">
+  <div class="kicker">The map · the notebook follows it, steps 1 to 11</div>
+  <div class="timeline">
+    <div><i>Step 1</i><b>What is a neural net?</b>a committee of tiny logistic regressions</div>
+    <div><i>Steps 2–3</i><b>Does it win on tables?</b>the honest race, and a brain too big</div>
+    <div><i>Steps 4–5</i><b>How does a computer read?</b>words in a bag</div>
+    <div><i>Step 6</i><b>Where does the bag break?</b>"not bad at all"</div>
+    <div><i>Step 7</i><b>Numbers with meaning</b>sentence embeddings</div>
+    <div><i>Step 8</i><b>Search by meaning</b>the engine behind RAG</div>
+    <div><i>Step 9</i><b>Just ask an AI?</b>zero-shot labels</div>
+    <div><i>Step 10</i><b>Who checks the AI?</b>generate, verify, own</div>
+    <div><i>Step 11</i><b>Your dry run</b>the five beats</div>
+  </div>
+</section>
+
+<!-- ───────── Part 1 ───────── -->
+<section class="slide" data-notes="Start from something they know. Session 4: logistic regression takes the columns, multiplies each by a weight, adds them up, squashes into a chance. That single unit is a neuron. Everything tonight is built from it.">
+  <div class="q">Part 1 · Meet a neural network</div>
+  <h2>You already know <span class="grad">one neuron</span></h2>
+  <pre><span class="c"># Session 4: logistic regression</span>
+chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</span>·monthly bill + <span class="f">w₃</span>·month-to-month + ... + <span class="f">b</span> )</pre>
+  <p class="sub">Weighted sum, then a bend. That one unit is called a <b class="t">neuron</b>. A neural network is many of them, stacked.</p>
+</section>
+
+<section class="slide" data-notes="Live: the columns on the left, a hidden layer in the middle, the final call on the right. Each middle neuron mixes all the columns with its own weights and learns to notice its own pattern: month-to-month AND high bill, new AND fiber. Training: start random, look at the mistakes, nudge every weight a little, thousands of times. That is gradient descent. Notebook step 1 draws the same picture.">
+  <div class="kicker">Step 1 · a committee of tiny logistic regressions</div>
+  <canvas class="viz" data-v="committee"></canvas>
+  <p class="sub">Each middle neuron learns its own pattern. The last one listens to the committee. Training = nudge every weight a little, thousands of times (<b class="t">gradient descent</b>).</p>
+</section>
+
+<section class="slide" data-notes="Scale. Our network in step 2 has about 4,000 weights. The models behind ChatGPT and Claude are the same idea, weighted sums with a bend, stacked, but with billions of weights and trained on a large part of the written internet. Same recipe, wildly different size.">
+  <div class="kicker">Same recipe, different size</div>
+  <div class="vs">
+    <div><div class="big t">4,097</div><p class="sub">weights in our churn network<br>(64 → 32 neurons)</p></div>
+    <div class="big" style="color:var(--muted)">vs</div>
+    <div><div class="big p">billions</div><p class="sub">weights in the models behind<br>ChatGPT and Claude</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Step 2, the honest race on Telco. Same customers, same split. One neuron 0.850, the network 0.840, boosting 0.846. A tie, and the simplest model trains in 2 hundredths of a second. Large benchmarks find the same: on business tables, boosting wins or ties. Ask: so why all the hype? Because neural networks own text, images and sound.">
+  <div class="kicker">Step 2 · the honest race · 7,043 Telco customers</div>
+  <h2>On a business table: <span class="grad">a tie</span></h2>
+  <div class="hbars">
+    <span>logistic regression (1 neuron)</span><div class="track"><i data-w="85%" style="background:linear-gradient(90deg,var(--peri),var(--teal))"></i></div><span class="v">AUC 0.850 · 0.02 s</span>
+    <span>neural network (64 → 32)</span><div class="track"><i data-w="84%" style="background:linear-gradient(90deg,var(--peri),var(--amber))"></i></div><span class="v">AUC 0.840 · 0.36 s</span>
+    <span>gradient boosting</span><div class="track"><i data-w="84.6%" style="background:linear-gradient(90deg,var(--peri),var(--lime))"></i></div><span class="v">AUC 0.846 · 0.21 s</span>
+  </div>
+  <p class="sub">Neural networks win where the data has <b class="am">no columns</b>: text, images, sound.</p>
+</section>
+
+<section class="slide" data-notes="Step 3. No early stopping this time. 4 neurons: 0.85 on the past, 0.85 on the future, honest. 448 neurons and 49,153 weights for 5,634 customers, almost nine knobs per customer: it memorizes the training customers, 0.99, and falls to 0.75 on new ones. Session 5's overfitting in its most extreme form. Exercise 1 in Your turn: add early stopping and watch it recover.">
+  <div class="kicker">Step 3 · a brain too big for the job</div>
+  <h2>Better on the past, <span class="co">worse on the future</span></h2>
+  <table class="cm small">
+    <tr><th>hidden layers</th><th>weights</th><th>train AUC</th><th>test AUC</th></tr>
+    <tr><td>4</td><td>129</td><td>0.854</td><td class="g">0.846</td></tr>
+    <tr><td>16</td><td>513</td><td>0.879</td><td>0.831</td></tr>
+    <tr><td>64 → 32</td><td>4,097</td><td>0.989</td><td class="b">0.757</td></tr>
+    <tr><td>256 → 128 → 64</td><td>49,153</td><td>0.993</td><td class="b">0.749</td></tr>
+  </table>
+  <p class="sub">49,153 knobs for 5,634 customers: it <b class="co">memorized</b> them. That's <b>overfitting</b>.</p>
+</section>
+
+<section class="slide" data-notes="The rule for their projects. If your project is a table, a neural network is not a better model by default. Boosting or logistic regression first. The rest of tonight is where neural networks do earn their keep.">
+  <div class="kicker">Rule to keep</div>
+  <div class="rule">On a business table, start with <b>boosting</b> or <b>logistic regression</b>.<br>Reach for a neural network when the data is <b>text, images or sound</b>, or you have millions of rows.</div>
+</section>
+
+<!-- ───────── Part 2 ───────── -->
+<section class="slide" data-notes="Part 2. The business: you run customer experience. Thousands of reviews a week; you want the unhappy ones flagged so someone calls back the same day. Our data: 3,000 real one-sentence reviews from Amazon (phones and accessories), Yelp (restaurants) and IMDB (movies), half happy, half unhappy. UCI, CC BY 4.0, hosted in our repo. A person labels these in a second. A computer sees only letters.">
+  <div class="q">Part 2 · Teaching a model to read</div>
+  <h2>3,000 reviews. <span class="grad">Flag the unhappy ones.</span></h2>
+  <div class="cards">
+    <div class="card"><div class="label">Amazon · phones</div><p class="review">"Good case, Excellent value."<small class="li">happy</small></p></div>
+    <div class="card"><div class="label">Yelp · restaurants</div><p class="review">"Poor service, the waiter made me feel like I was stupid every time he came to the table."<small class="co">unhappy</small></p></div>
+    <div class="card"><div class="label">IMDB · movies</div><p class="review">"It was just too horrible."<small class="co">unhappy</small></p></div>
+  </div>
+  <p class="sub">A model needs <b>columns of numbers</b>. How do you turn a sentence into columns?</p>
+</section>
+
+<section class="slide" data-notes="Step 5. The oldest trick: one column per word, count it. Order is thrown away, like pouring the words into a bag. Point at 'great' = 2 in the first row. The real version has about 4,000 word columns, and TF-IDF shrinks common words like 'the' and boosts telling ones. Word pairs too, so 'not good' gets its own column.">
+  <div class="kicker">Step 5 · words in a bag</div>
+  <table class="cm small left">
+    <tr><th></th><th>battery</th><th>but</th><th>food</th><th>great</th><th>phone</th><th>price</th><th>service</th><th>terrible</th><th>…</th></tr>
+    <tr><td>Great phone, great price.</td><td>0</td><td>0</td><td>0</td><td class="g">2</td><td class="g">1</td><td class="g">1</td><td>0</td><td>0</td><td>…</td></tr>
+    <tr><td>The battery is terrible.</td><td class="g">1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="g">1</td><td>…</td></tr>
+    <tr><td>Great food but terrible service.</td><td>0</td><td class="g">1</td><td class="g">1</td><td class="g">1</td><td>0</td><td>0</td><td class="g">1</td><td class="g">1</td><td>…</td></tr>
+  </table>
+  <p class="sub">One column per word, count it, forget the order: a <b class="t">bag of words</b>. Real version: <b>4,238</b> columns, weighted by <b class="t">TF-IDF</b>.</p>
+</section>
+
+<section class="slide" data-notes="81.3 percent of 750 new reviews right, from word counts and our one neuron, in a second. And it is readable: these are the words with the biggest weights. Notice that 'not' is the single strongest unhappy word. Remember that for the next slide.">
+  <div class="kicker">Step 5 · bag of words + logistic regression</div>
+  <div class="big grad">81.3%</div>
+  <p class="sub">of 750 new reviews right, and you can <b>read</b> why</p>
+  <div class="chips up"><span>great</span><span>good</span><span>nice</span><span>love</span><span>excellent</span><span>works</span><span>amazing</span><span>delicious</span></div>
+  <div class="chips down"><span>not</span><span>bad</span><span>poor</span><span>worst</span><span>disappointing</span><span>horrible</span><span>terrible</span><span>bland</span></div>
+</section>
+
+<section class="slide" data-notes="Step 6. Ask them to guess before revealing. The bag gives 'Not bad at all, I would buy it again' a 1 percent chance of being happy, because it sees 'not' and 'bad', its two strongest unhappy words. 'Nothing to complain about' 28 percent. It gets the others right, including 'I expected it to be great, but it was not'. Words without order can't follow meaning.">
+  <div class="kicker">Step 6 · where the bag breaks</div>
+  <table class="cm small left">
+    <tr><th>review we wrote</th><th>truth</th><th>bag of words: chance happy</th></tr>
+    <tr><td>Not bad at all, I would buy it again.</td><td>happy</td><td class="wrong">0.01</td></tr>
+    <tr><td>I expected it to be great, but it was not.</td><td>unhappy</td><td class="right">0.23</td></tr>
+    <tr><td>Nothing to complain about.</td><td>happy</td><td class="wrong">0.28</td></tr>
+    <tr><td>The food was not good.</td><td>unhappy</td><td class="right">0.10</td></tr>
+    <tr><td>Honestly the best purchase I made this year.</td><td>happy</td><td class="right">0.72</td></tr>
+    <tr><td>Do not waste your money.</td><td>unhappy</td><td class="right">0.01</td></tr>
+  </table>
+  <p class="sub">"not" is the bag's strongest unhappy word, so <b class="co">every "not" pulls a review down</b>, even in "not bad".</p>
+</section>
+
+<section class="slide" data-notes="Step 7. An embedding model is a neural network that read a huge amount of text and learned to turn any sentence into 384 numbers, so that sentences with similar meaning get similar numbers. This picture is an illustration in 2 directions; the real map has 384. 'Not bad at all' lands near 'pretty good', far from 'terrible'. PCA from Session 10 is exactly how you would squeeze 384 to 2 for a picture.">
+  <div class="kicker">Step 7 · sentence embeddings · an illustration</div>
+  <h2>A <span class="grad">map of meaning</span></h2>
+  <canvas class="viz" data-v="meaning" style="height:46vh"></canvas>
+  <p class="sub">Each sentence becomes <b>384 numbers</b>. Similar meaning, nearby numbers.</p>
+</section>
+
+<section class="slide" data-notes="Run step 7 live now. First run downloads the model, about 90 MB, 20 to 40 seconds. Same logistic regression on top, only the columns changed. Ask a few people to read their accuracy and the new column in the tricky table. Does 'Not bad at all' flip? The point: a neural network's best gift to an analyst is often the columns, not the model. The trade: 384 numbers have no names, so you can't read the reasons word by word.">
+  <div class="kicker">Step 7 · run it live</div>
+  <div class="vs">
+    <div><div class="big t">81.3%</div><p class="sub">bag of words</p></div>
+    <div class="big" style="color:var(--muted)">→</div>
+    <div><div class="big am">?</div><p class="sub">meaning (embeddings)<br>same logistic regression</p></div>
+  </div>
+  <div class="rule">A neural network's best gift to an analyst is often <b>the columns</b>, not the model.</div>
+</section>
+
+<section class="slide" data-notes="Step 8, semantic search. Type what a customer means, find reviews that mean the same, even with no shared words. Run it, then let them change the sentence: 'the waiter was rude to us', 'a total waste of my evening'. This is the retrieval step in every chat-with-your-documents tool: embed the documents once, embed the question, return the closest, hand them to the LLM. That is the R in RAG.">
+  <div class="kicker">Step 8 · search by meaning</div>
+  <h2>"the battery dies way too fast"</h2>
+  <div class="two">
+    <div class="card"><div class="label">by meaning (embeddings)</div><p>finds complaints about battery life, even written in other words</p></div>
+    <div class="card"><div class="label">by shared words (bag)</div><p>finds anything with "battery", "fast" or "way", whatever it says</p></div>
+  </div>
+  <p class="sub">Embed the documents once, embed the question, return the closest: the <b class="t">R</b> in <b class="t">RAG</b>.</p>
+</section>
+
+<section class="slide" data-notes="Step 9, optional. Ask a large language model directly, with zero examples. It tries Colab's built-in AI, then Claude if they stored a key. Often as good as the trained models with no training data. Then do the math: seconds per review times a million reviews a day, a cost per call, and customer text leaving the company. The industry pattern: the LLM labels a few hundred, a human checks them, a fast embedding model takes over.">
+  <div class="kicker">Step 9 · or just ask an AI?</div>
+  <table class="cm small left">
+    <tr><th></th><th>bag of words</th><th>embeddings + simple model</th><th>zero-shot LLM</th></tr>
+    <tr><td>labeled examples needed</td><td>hundreds</td><td>hundreds</td><td class="g">none</td></tr>
+    <tr><td>speed and cost</td><td class="g">instant, free</td><td class="g">fast, free</td><td class="b">slow, per call</td></tr>
+    <tr><td>can you read why?</td><td class="g">word by word</td><td class="b">no</td><td class="a">it explains, maybe wrongly</td></tr>
+    <tr><td>best for</td><td>simple, high volume, auditable</td><td>most business text</td><td>small jobs, a first batch of labels</td></tr>
+  </table>
+  <p class="sub">Smart combo: the LLM labels a few hundred, <b>a person checks them</b>, a fast model takes over.</p>
+</section>
+
+<!-- ───────── Part 3 ───────── -->
+<section class="slide" data-notes="Part 3. A realistic assistant answer to 'build a churn model on this Telco file'. It runs. No errors. Give them 90 seconds with a partner: find three problems before the next slide.">
+  <div class="q">Part 3 · Generate, verify, own</div>
+  <h2>An AI wrote this. <span class="co">Would you send it?</span></h2>
+  <pre>X_scaled = StandardScaler().fit_transform(X)
+X_tr, X_te, y_tr, y_te = train_test_split(X_scaled, y, test_size=0.2)
+model = MLPClassifier((128, 64), max_iter=500).fit(X_tr, y_tr)
+print(<span class="s">'Accuracy:'</span>, accuracy_score(y_te, model.predict(X_te)))</pre>
+  <p class="claim">"Your model is 80% accurate, an excellent result! You can confidently use it to predict churn."</p>
+</section>
+
+<section class="slide" data-notes="The four checks, with Telco's real numbers from step 10. Baseline: always saying 'stays' is already 73.5 percent accurate, so 80 is only 6.5 points better than doing nothing. Metric: at the default cutoff even boosting catches only 56 percent of the people who actually leave, and those are the ones we care about. Split: the scaler saw the test customers. Leakage: Telco is fine, but remember reservation_status in the hotel data. Bonus: a neural network on a table, after Part 1.">
+  <div class="kicker">Step 10 · the four checks</div>
+  <div class="seg4">
+    <div class="card"><div class="label">1 · the baseline</div><div class="num">73.5%</div><p>"always says stays" is already this accurate. 80% is only 6.5 points better.</p></div>
+    <div class="card"><div class="label">2 · the metric</div><div class="num">56%</div><p>of real leavers caught at the default cutoff. Accuracy hides them.</p></div>
+    <div class="card"><div class="label">3 · the split</div><div class="num co">leak</div><p>the scaler was fit on all rows, test customers included, before the split.</p></div>
+    <div class="card"><div class="label">4 · the leakage</div><div class="num">✓?</div><p>is every column known before the outcome? (hotels: reservation_status was not)</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="The rule for the rest of their careers, and for their final project. Run the four checks on your own notebook before Dec 14. In the presentation, I may ask about any cell.">
+  <div class="kicker">Rule to keep</div>
+  <div class="rule">The AI <b>generates</b>. You <b>verify</b>. You <b>own</b> the result.<br>If you can't explain a cell without the assistant, you didn't write it.</div>
+</section>
+
+<section class="slide" data-notes="Break, 10 minutes. If your Milestone 4 PDF is not on Canvas, upload it now. Teams: find the team you'll pair with; I'll call pairs when we're back.">
+  <div class="play">☕</div>
+  <h2>Break · back at <span class="grad">6:45</span></h2>
+  <p class="sub">Milestone 4 PDF not on Canvas yet? Upload it now. Then find your partner team.</p>
+</section>
+
+<!-- ───────── Dry runs ───────── -->
+<section class="slide" data-notes="How the dry runs work. Teams pair up. Team A presents 4 minutes, Team B gives 2 minutes of feedback: one thing that worked, the one thing to fix. Swap. Then a second round with a new partner if time allows. Zoom students: share your screen; I'll open breakout rooms. I'll walk around and take notes; written notes on every PDF before Dec 14.">
+  <div class="kicker">Dry runs · 6:45 – 7:25</div>
+  <h2>Teams pair up</h2>
+  <div class="steps">
+    <div class="card"><div class="label">4 min</div><div class="title">Team A presents</div><p>The Dec 14 story, short version. Numbers can be placeholders; the story can't.</p></div>
+    <div class="card"><div class="label">2 min</div><div class="title">Team B gives feedback</div><p>One thing that worked. <b>The one thing to fix.</b></p></div>
+    <div class="card"><div class="label">4 + 2 min</div><div class="title">Swap</div><p>Team B presents, Team A gives feedback.</p></div>
+    <div class="card"><div class="label">then</div><div class="title">New partner</div><p>A second round if time allows. On Zoom: share your screen in a breakout room.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Listeners check the five beats from the project page. This slide can stay up during the dry runs, or use the timer slide next.">
+  <div class="kicker">While you listen · the five beats</div>
+  <table class="cm small left">
+    <tr><th>beat</th><th>what you should hear</th></tr>
+    <tr><td><b class="t">1 · A real question</b></td><td>unit, target, horizon, and a decision someone owns</td></tr>
+    <tr><td><b class="t">2 · Honest data</b></td><td>leaks removed, the split before any fitted transformer</td></tr>
+    <tr><td><b class="t">3 · A validated model</b></td><td>the right metric, held-out data, <b>a baseline beaten</b></td></tr>
+    <tr><td><b class="t">4 · A decision with a number</b></td><td>a threshold, a list or a reorder point, and what it's worth</td></tr>
+    <tr><td><b class="t">5 · A trust story</b></td><td>why, how sure, where it fails, what to monitor</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-notes="The timer. Press S to start or pause, R to reset to 4:00, 2 for a two-minute feedback timer. It turns amber at 1 minute and red at 0.">
+  <div class="kicker">Dry-run timer · S start/pause · R 4:00 · 2 feedback</div>
+  <div class="clock" id="clock" data-v="timer">4:00</div>
+  <p class="sub" id="clockcap">Team A presents</p>
+</section>
+
+<section class="slide" data-notes="Final week. Everything on Canvas by Monday Dec 14 at 5 PM, the start of the exam-week slot, then presentations that evening. 8 minutes plus 2 for questions. Run the four checks on your own notebook. Office hours anywhere on campus or Zoom this week; email me.">
+  <div class="kicker">The last stretch</div>
+  <h2>Mon Dec 14 · <span class="grad">5:00 PM</span></h2>
+  <div class="cards">
+    <div class="card"><div class="label">on Canvas by 5:00 PM</div><div class="title">Notebook, memo, repo</div><p>The final notebook, the 2-page decision memo, and your repo link.</p></div>
+    <div class="card"><div class="label">that evening</div><div class="title">Presentations</div><p>8 minutes plus 2 for questions. Bring your slides on a laptop.</p></div>
+    <div class="card"><div class="label">before you submit</div><div class="title">The four checks</div><p>Split, leakage, metric, baseline: run them on your own notebook.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Tonight in six lines. Thank them: last teaching night.">
+  <div class="kicker">What we learned tonight</div>
+  <ul class="list">
+    <li>A neural network is a <b>committee of tiny logistic regressions</b>, trained by nudging weights.</li>
+    <li>On business tables it <b>ties at best</b>: 0.850 vs 0.840 vs 0.846. Start with boosting.</li>
+    <li>A brain too big <b>memorizes</b>: 0.99 on the past, 0.75 on the future.</li>
+    <li>Text becomes numbers three ways: <b>a bag of words</b>, <b>embeddings</b>, <b>zero-shot LLM labels</b>.</li>
+    <li>Embeddings power <b>search by meaning</b>, the R in RAG.</li>
+    <li><b>Generate, verify, own</b>: split, leakage, metric, baseline.</li>
+  </ul>
+</section>
+
+<div class="notes" id="notes"></div>
+<script>
+const T = { text: '#eef2f7', text2: '#a3adbd', muted: '#5f6a7d', grid: 'rgba(200,220,255,0.08)', coral: '#ff6b8b', teal: '#2ee6c5', peri: '#7c8cff', amber: '#f5a524', lime: '#7ee787' };
+const PAL = [T.teal, T.peri, T.amber, T.coral];
+const MONO = "'IBM Plex Mono', monospace", SANS = "Manrope, sans-serif";
+
+// ── jobs: every animation registers a stopper so leaving a slide stops it
+let jobs = [];
+const stopAll = () => { jobs.forEach(j => j()); jobs = []; };
+const after = (ms, f) => { const t = setTimeout(f, ms); jobs.push(() => clearTimeout(t)); };
+function frames(f) { let id, alive = true; const st = performance.now(); const step = (t) => { if (!alive) return; if (f(t - st) !== false) id = requestAnimationFrame(step); }; id = requestAnimationFrame(step); jobs.push(() => { alive = false; cancelAnimationFrame(id); }); }
+function fit(cv) { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W: r.width, H: r.height }; }
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function svgFit(svg) { svg.innerHTML = ''; const r = svg.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); return { W: r.width, H: r.height }; }
+function diamond(g, x, y, s, c) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.fillRect(-s, -s, 2 * s, 2 * s); g.strokeRect(-s, -s, 2 * s, 2 * s); g.restore(); }
+function label(g, txt, x, y, opt = {}) { g.font = `${opt.w || 400} ${opt.s || 13}px ${opt.f || MONO}`; g.fillStyle = opt.c || T.text2; g.textAlign = opt.a || 'left'; g.fillText(txt, x, y); }
+
+
+const VIZ = {};
+
+/* a layered network with signals flowing left to right */
+function network(g, W, H, sizes, opt) {
+  const r = rng(opt.seed || 7), padX = opt.padX ?? W * 0.08, padY = opt.padY ?? H * 0.1;
+  const xs = sizes.map((_, k) => padX + (W - 2 * padX) * k / (sizes.length - 1));
+  const nodes = sizes.map((n, k) => Array.from({ length: n }, (_, j) => [xs[k], padY + (H - 2 * padY) * (j + 0.5) / n]));
+  const edges = []; for (let k = 0; k < sizes.length - 1; k++) for (const a of nodes[k]) for (const b of nodes[k + 1]) edges.push({ a, b, w: gauss(r), k });
+  const pulses = Array.from({ length: opt.pulses || 40 }, () => ({ e: Math.floor(r() * edges.length), off: r() }));
+  return { nodes, edges, pulses };
+}
+function drawNet(g, net, t, opt) {
+  const layerCols = opt.cols || [T.peri, T.amber, T.amber, T.lime];
+  net.edges.forEach(e => { g.strokeStyle = e.w > 0 ? 'rgba(126,231,135,0.25)' : 'rgba(255,107,139,0.22)'; g.lineWidth = 0.4 + Math.min(2.6, Math.abs(e.w) * 1.2) * (opt.thick || 1); g.beginPath(); g.moveTo(...e.a); g.lineTo(...e.b); g.stroke(); });
+  net.pulses.forEach(p => { const e = net.edges[p.e], f = ((t / (opt.speed || 1600)) + p.off + e.k) % (net.nodes.length - 1) - e.k;
+    if (f >= 0 && f <= 1) { const x = e.a[0] + (e.b[0] - e.a[0]) * f, y = e.a[1] + (e.b[1] - e.a[1]) * f; g.fillStyle = e.w > 0 ? T.lime : T.coral; g.beginPath(); g.arc(x, y, opt.dot || 2.6, 0, 7); g.fill(); } });
+  net.nodes.forEach((layer, k) => layer.forEach(([x, y]) => { g.fillStyle = layerCols[Math.min(k, layerCols.length - 1)]; g.beginPath(); g.arc(x, y, opt.rad || 6, 0, 7); g.fill(); g.strokeStyle = '#07090f'; g.lineWidth = 2; g.stroke(); }));
+}
+
+VIZ.net = (cv) => { const { g, W, H } = fit(cv); const net = network(g, W, H, [7, 10, 10, 6, 1], { seed: 12, pulses: 90, padX: W * 0.06 });
+  frames((t) => { g.clearRect(0, 0, W, H); g.globalAlpha = 0.5; drawNet(g, net, t, { rad: 5, dot: 2.2, speed: 1800, cols: [T.peri, T.teal, T.teal, T.amber, T.lime] }); g.globalAlpha = 1; }); };
+
+VIZ.committee = (cv) => { const { g, W, H } = fit(cv);
+  const ins = ['tenure', 'monthly bill', 'month-to-month', 'fiber internet', 'senior'];
+  const net = network(g, W, H, [5, 4, 1], { seed: 4, pulses: 50, padX: W * 0.22, padY: H * 0.12 });
+  frames((t) => { g.clearRect(0, 0, W, H); drawNet(g, net, t, { rad: 16, dot: 4, speed: 1500, thick: 1.6, cols: [T.peri, T.amber, T.lime] });
+    net.nodes[0].forEach(([x, y], j) => label(g, ins[j], x - 26, y + 5, { a: 'right', s: 15, c: T.text2, f: SANS }));
+    const [ox, oy] = net.nodes[2][0]; label(g, 'chance this', ox + 28, oy - 4, { s: 15, c: T.text, f: SANS }); label(g, 'customer leaves', ox + 28, oy + 16, { s: 15, c: T.text, f: SANS });
+    [['the columns', net.nodes[0][0][0]], ['the committee (hidden layer)', net.nodes[1][0][0]], ['the final call', ox]].forEach(([s, x]) => label(g, s, x, H - 6, { a: 'center', s: 13, c: T.muted }));
+  }); };
+
+/* an illustrated 2-D "map of meaning": sentences drift to where their meaning sits */
+VIZ.meaning = (cv) => { const { g, W, H } = fit(cv); const r = rng(5);
+  const S = [['pretty good', 1, 0.70, 0.30], ['Not bad at all', 1, 0.63, 0.43], ['Great product.', 1, 0.80, 0.22], ['Nothing to complain about.', 1, 0.74, 0.55], ['I love this phone', 1, 0.86, 0.40],
+             ['terrible', 0, 0.20, 0.32], ['The food was not good.', 0, 0.28, 0.60], ['Do not waste your money.', 0, 0.16, 0.48], ['It was just too horrible.', 0, 0.30, 0.20], ['bland and slow', 0, 0.24, 0.74]];
+  const start = S.map(() => [r(), r()]), dots = Array.from({ length: 160 }, () => { const hap = r() < 0.5; return [hap, (hap ? 0.75 : 0.24) + gauss(r) * 0.08, 0.45 + gauss(r) * 0.17]; });
+  frames((t) => { const p = ease((t - 600) / 2600); g.clearRect(0, 0, W, H);
+    dots.forEach(([hap, x, y]) => { g.fillStyle = hap ? 'rgba(126,231,135,' + 0.25 * p + ')' : 'rgba(255,107,139,' + 0.25 * p + ')'; g.beginPath(); g.arc(W * x, H * y, 3, 0, 7); g.fill(); });
+    S.forEach(([s, hap, x, y], k) => { const X = W * (start[k][0] + (x - start[k][0]) * p), Y = H * (start[k][1] * 0.9 + 0.05 + (y - start[k][1] * 0.9 - 0.05) * p);
+      g.fillStyle = hap ? T.lime : T.coral; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill(); label(g, s, X + 10, Y + 5, { s: 14, c: T.text, f: SANS }); });
+    if (p > 0.95) { label(g, 'happy region', W * 0.78, H * 0.95, { a: 'center', s: 13, c: T.lime }); label(g, 'unhappy region', W * 0.22, H * 0.95, { a: 'center', s: 13, c: T.coral }); }
+    return t < 4200; }); };
+
+/* dry-run timer: S start/pause, R reset to 4:00, 2 = 2:00 feedback */
+let clock = { left: 240, run: false, last: 0, cap: 'Team A presents' };
+function paintClock() { const el = document.getElementById('clock'); if (!el) return; const s = Math.max(0, Math.ceil(clock.left));
+  el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); el.style.color = s === 0 ? T.coral : s <= 60 ? T.amber : T.text;
+  document.getElementById('clockcap').textContent = clock.cap + (clock.run ? '' : s === 0 ? ' · time!' : ' · press S'); }
+VIZ.timer = () => { paintClock(); frames((t) => { if (clock.run) { const now = performance.now(); clock.left -= (now - clock.last) / 1000; clock.last = now; if (clock.left <= 0) { clock.left = 0; clock.run = false; } } paintClock(); }); };
+
+// ── navigation (same keys as every deck in this course)
+const slides = [...document.querySelectorAll('.slide')]; let i = 0;
+function activate(s) {
+  s.querySelectorAll('[data-v]').forEach(node => VIZ[node.dataset.v] && VIZ[node.dataset.v](node));
+  s.querySelectorAll('[data-w]').forEach(b => { b.style.width = '0'; after(80, () => { b.style.width = b.dataset.w; }); });
+}
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('active', k === i));
+  document.getElementById('hud').textContent = (i + 1) + ' / ' + slides.length + '  ·  ← → navigate · F fullscreen · N notes';
+  document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+  document.getElementById('notes').textContent = slides[i].dataset.notes || '';
+  history.replaceState(null, '', '#' + (i + 1));
+  stopAll(); const s = slides[i]; setTimeout(() => { if (slides[i] === s) activate(s); }, 60);
+}
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) show(i + 1);
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key.toLowerCase() === 'n') document.body.classList.toggle('shownotes');
+});
+addEventListener('click', (e) => { if (e.target.closest('a')) return; show(e.clientX > innerWidth / 2 ? i + 1 : i - 1); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => show(i), 200); });
+show(parseInt(location.hash.slice(1) || '1', 10) - 1);
+
+
+
+addEventListener('keydown', (e) => { if (!slides[i].querySelector('#clock')) return; const k = e.key.toLowerCase();
+  if (k === 's') { clock.run = !clock.run; clock.last = performance.now(); }
+  else if (k === 'r') { clock.left = 240; clock.run = false; clock.cap = clock.cap === 'Team A presents' ? 'Team B presents' : 'Team A presents'; }
+  else if (k === '2') { clock.left = 120; clock.run = false; clock.cap = 'Feedback: one thing that worked, the one thing to fix'; }
+  else return; paintClock(); });
+</script>
+</body>
+</html>

@@ -72,13 +72,12 @@ z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen('https://archive.ics.uci.e
 bike = pd.read_csv(io.BytesIO(z.read('hour.csv')))`,
   },
   {
-    name: 'Amazon Polarity (reviews)', icon: 'message-square-text', sessions: [12], task: 'text classification',
-    shape: '3.6M reviews · we use 5,000', source: 'Zhang, Zhao & LeCun (2015) via Hugging Face', url: 'https://huggingface.co/datasets/fancyzhx/amazon_polarity',
-    why: 'Text as features three ways: TF-IDF, sentence embeddings, zero-shot LLM labels.',
-    gotcha: 'Needs the datasets library (pip install datasets). Fallback in the notebook: sklearn\'s 20 newsgroups.',
-    code: `from datasets import load_dataset
-ds = load_dataset('fancyzhx/amazon_polarity', split='train[:5000]')
-texts, labels = ds['content'], ds['label']`,
+    name: 'Sentiment Labelled Sentences (reviews)', icon: 'message-square-text', sessions: [12], task: 'text classification',
+    shape: '3,000 one-sentence reviews · Amazon, Yelp, IMDB · half happy', source: 'Kotzias et al. (2015), UCI, CC BY 4.0', url: 'https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences',
+    why: 'Short, readable reviews for text as features three ways: a bag of words, sentence embeddings, zero-shot LLM labels.',
+    gotcha: 'Tab-separated, and some sentences contain quote marks: read with quoting=3 so pandas treats them as plain text (otherwise rows merge).',
+    code: `reviews = pd.read_csv('https://raw.githubusercontent.com/harslan/isom-835/master/public/data/reviews_sentences.tsv.gz',
+                      sep='\\t', quoting=3)   # columns: source, text, positive (1 = happy)`,
   },
 ];
 

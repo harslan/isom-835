@@ -65,7 +65,7 @@ an evaluation you can defend → a decision.*
 | 9 | Nov 16 | Evaluation & Optimization | Trust, but Verify: Tuning, Explaining & Uncertainty | Hotel Bookings + Credit Default | CV strategies (stratified/group/time), Optuna, SHAP, partial dependence, MAPIE conformal intervals, model cards, fairness slices |
 | 10 | Nov 23 | Unsupervised Learning | Segments, Structure & Anomalies | Online Retail II (UCI) + Credit-Card Fraud (Kaggle) | RFM + k-means, hierarchical, DBSCAN, GMM; PCA & UMAP; Isolation Forest |
 | 11 | Nov 30 | Time & Text | Forecasting: Time Series with ML & Foundation Models | UCI Bike Sharing (hourly) + M5 sample | time-series CV, lag/rolling features + LightGBM, StatsForecast baselines, Chronos/TimesFM zero-shot |
-| 12 | Dec 7 | Time & Text | Neural Networks, Embeddings & LLMs as Features | Amazon reviews (HF `amazon_polarity`) + Telco | MLP; TF-IDF vs. sentence embeddings vs. zero-shot LLM; when deep learning beats GBDT on tabular (rarely); the AI-assisted analyst |
+| 12 | Dec 7 | Time & Text | Neural Networks, Embeddings & LLMs as Features | UCI Sentiment Labelled Sentences (3,000 reviews, hosted in `public/data/`) + Telco | MLP; TF-IDF vs. sentence embeddings vs. zero-shot LLM; when deep learning beats GBDT on tabular (rarely); the AI-assisted analyst |
 | 13 | Dec 14 (exam-week slot) | Finale | Ship It — Deployment, Monitoring & Your Prediction Story | Your project | joblib pipelines, MLflow, a Gradio demo, drift monitoring (Evidently), EU AI Act in one slide; **final presentations** |
 
 **Homework (3 graded notebooks, individual):** HW1 due S4 Oct 5 (EDA + baseline on Telco); HW2 due S5 Oct 19 (credit default: classification, ROC/PR, odds ratios);
