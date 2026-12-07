@@ -105,7 +105,7 @@
     {
       "title": "Session 12 Slides — Neural Nets, Text & the AI-Assisted Analyst",
       "url": "/session-12/slides.html",
-      "description": "The deck from class: a neural network with signals flowing through it, the honest race on Telco, the brain too big for the job, words in a bag, where the bag breaks, an illustrated map of meaning, search by meaning, the AI-written notebook with three hidden problems, and a dry-run timer (S start, R reset, 2 for feedback). Arrow keys to navigate, F for fullscreen, N for speaker notes.",
+      "description": "The deck from class: a neural network with signals flowing through it, place your bet, the honest race on Telco, the brain too big for the job as a chart, words in a bag, two opposite reviews with the exact same bag, where the bag breaks, an illustrated map of meaning, search by meaning, the AI-written notebook with three hidden problems, and a dry-run timer (S start, R reset, 2 for feedback). Arrow keys to navigate, F for fullscreen, N for speaker notes.",
       "icon": "presentation",
       "badge": "Slides",
       "badgeType": "interactive",
@@ -114,7 +114,7 @@
     {
       "title": "Session 12 Notebook — Neural Nets, Text & the AI-Assisted Analyst",
       "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-12/ISOM835_Session12_NeuralNets_Embeddings_LLMs.ipynb",
-      "description": "Written for first-timers: eleven steps. Draw a neural network, race it against logistic regression and boosting on Telco, watch a brain too big memorize, turn 3,000 real reviews into a bag of words and then into sentence embeddings, test six tricky reviews, search by meaning, optionally ask an AI to label reviews with no training, audit an AI-written notebook with the four checks, and the five-beat dry-run checklist. Every step says what the cell does and how to read the output. Runs in about a minute.",
+      "description": "Written for first-timers: eleven steps with quick checks. Draw a neural network, bet on and run the race against logistic regression and boosting on Telco, watch a brain too big memorize, turn 3,000 real reviews into a bag of words (and see two opposite reviews land in the same bag), test six tricky reviews, switch to sentence embeddings, search by meaning, optionally ask an AI to label reviews with no training, audit an AI-written notebook with the four checks, and the five-beat dry-run checklist. Runs in about a minute.",
       "icon": "code",
       "badge": "Hands-On",
       "badgeType": "interactive",

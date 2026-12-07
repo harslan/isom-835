@@ -136,6 +136,9 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; width: min(92vw, 1200px); }
   .two .card { max-width: none; }
   .review { font-size: clamp(1rem, 1.8vw, 1.4rem); color: var(--text); line-height: 1.45; }
+  .timeline div { font-size: clamp(0.78rem, 1.15vw, 1.02rem); padding: 1.8vh 0.7vw; }
+  .bet { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; }
+  .samebag { font-family: 'IBM Plex Mono', monospace; }
   .review small { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.65em; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
 </style>
 </head>
@@ -202,6 +205,17 @@ chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</spa
   </div>
 </section>
 
+<section class="slide" data-notes="Before step 2, a bet. Hands up for A, B, C. Most people pick the neural network: it is the famous one. Write the count on the board. Then run step 2 together.">
+  <div class="kicker">Step 2 · place your bet</div>
+  <h2>7,043 Telco customers. <span class="grad">Who wins?</span></h2>
+  <div class="cards">
+    <div class="card"><div class="bet t">A</div><div class="title">One neuron</div><p>Logistic regression, Session 4. 31 weights.</p></div>
+    <div class="card"><div class="bet am">B</div><div class="title">A neural network</div><p>Two hidden layers, 64 and 32 neurons. 4,097 weights.</p></div>
+    <div class="card"><div class="bet li">C</div><div class="title">Gradient boosting</div><p>Hundreds of small trees, Session 8.</p></div>
+  </div>
+  <p class="sub">Hands up. Then run Step 2.</p>
+</section>
+
 <section class="slide" data-notes="Step 2, the honest race on Telco. Same customers, same split. One neuron 0.850, the network 0.840, boosting 0.846. A tie, and the simplest model trains in 2 hundredths of a second. Large benchmarks find the same: on business tables, boosting wins or ties. Ask: so why all the hype? Because neural networks own text, images and sound.">
   <div class="kicker">Step 2 · the honest race · 7,043 Telco customers</div>
   <h2>On a business table: <span class="grad">a tie</span></h2>
@@ -213,16 +227,10 @@ chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</spa
   <p class="sub">Neural networks win where the data has <b class="am">no columns</b>: text, images, sound.</p>
 </section>
 
-<section class="slide" data-notes="Step 3. No early stopping this time. 4 neurons: 0.85 on the past, 0.85 on the future, honest. 448 neurons and 49,153 weights for 5,634 customers, almost nine knobs per customer: it memorizes the training customers, 0.99, and falls to 0.75 on new ones. Session 5's overfitting in its most extreme form. Exercise 1 in Your turn: add early stopping and watch it recover.">
+<section class="slide" data-notes="Step 3. No early stopping this time. Gray is the score on the customers the network studied, blue on new customers. 4 neurons: 0.85 and 0.85, honest. Each bigger brain climbs on the past and sinks on the future. 448 neurons and 49,153 weights for 5,634 customers, almost nine knobs per customer: 0.99 on the past, 0.75 on the future. Our old enemy, overfitting, at its most extreme. Your turn exercise 1: add early stopping and watch it recover.">
   <div class="kicker">Step 3 · a brain too big for the job</div>
   <h2>Better on the past, <span class="co">worse on the future</span></h2>
-  <table class="cm small">
-    <tr><th>hidden layers</th><th>weights</th><th>train AUC</th><th>test AUC</th></tr>
-    <tr><td>4</td><td>129</td><td>0.854</td><td class="g">0.846</td></tr>
-    <tr><td>16</td><td>513</td><td>0.879</td><td>0.831</td></tr>
-    <tr><td>64 → 32</td><td>4,097</td><td>0.989</td><td class="b">0.757</td></tr>
-    <tr><td>256 → 128 → 64</td><td>49,153</td><td>0.993</td><td class="b">0.749</td></tr>
-  </table>
+  <canvas class="viz" data-v="brain" style="height:46vh"></canvas>
   <p class="sub">49,153 knobs for 5,634 customers: it <b class="co">memorized</b> them. That's <b>overfitting</b>.</p>
 </section>
 
@@ -254,6 +262,21 @@ chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</spa
   <p class="sub">One column per word, count it, forget the order: a <b class="t">bag of words</b>. Real version: <b>4,238</b> columns, weighted by <b class="t">TF-IDF</b>.</p>
 </section>
 
+<section class="slide" data-notes="The quick check from the notebook. Ask first: will the bag tell these apart? They are opposite complaints: fix the kitchen, or train the waiters. Same words, so the same bag, number for number. The bag throws away order, and order carries meaning.">
+  <div class="kicker">Step 5 · quick check</div>
+  <h2>Will the bag tell these apart?</h2>
+  <div class="two">
+    <div class="card"><div class="label">review 1 · fix the kitchen</div><p class="review">"The food was great but the service was terrible."</p></div>
+    <div class="card"><div class="label">review 2 · train the waiters</div><p class="review">"The service was great but the food was terrible."</p></div>
+  </div>
+  <table class="cm small samebag">
+    <tr><th></th><th>but</th><th>food</th><th>great</th><th>service</th><th>terrible</th><th>the</th><th>was</th></tr>
+    <tr><td>review 1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><td>review 2</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+  </table>
+  <p class="sub"><b class="co">The exact same bag.</b> Order carries meaning, and the bag throws order away.</p>
+</section>
+
 <section class="slide" data-notes="81.3 percent of 750 new reviews right, from word counts and our one neuron, in a second. And it is readable: these are the words with the biggest weights. Notice that 'not' is the single strongest unhappy word. Remember that for the next slide.">
   <div class="kicker">Step 5 · bag of words + logistic regression</div>
   <div class="big grad">81.3%</div>
@@ -283,7 +306,7 @@ chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</spa
   <p class="sub">Each sentence becomes <b>384 numbers</b>. Similar meaning, nearby numbers.</p>
 </section>
 
-<section class="slide" data-notes="Run step 7 live now. First run downloads the model, about 90 MB, 20 to 40 seconds. Same logistic regression on top, only the columns changed. Ask a few people to read their accuracy and the new column in the tricky table. Does 'Not bad at all' flip? The point: a neural network's best gift to an analyst is often the columns, not the model. The trade: 384 numbers have no names, so you can't read the reasons word by word.">
+<section class="slide" data-notes="Run step 7 live now (and once before class, so the model is cached on your laptop). First run downloads the model, about 90 MB, 20 to 40 seconds. Same logistic regression on top, only the columns changed. Ask a few people to read their accuracy and the new column in the tricky table. Does 'Not bad at all' flip? The point: a neural network's best gift to an analyst is often the columns, not the model. The trade: 384 numbers have no names, so you can't read the reasons word by word.">
   <div class="kicker">Step 7 · run it live</div>
   <div class="vs">
     <div><div class="big t">81.3%</div><p class="sub">bag of words</p></div>
@@ -471,6 +494,21 @@ function paintClock() { const el = document.getElementById('clock'); if (!el) re
   el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); el.style.color = s === 0 ? T.coral : s <= 60 ? T.amber : T.text;
   document.getElementById('clockcap').textContent = clock.cap + (clock.run ? '' : s === 0 ? ' · time!' : ' · press S'); }
 VIZ.timer = () => { paintClock(); frames((t) => { if (clock.run) { const now = performance.now(); clock.left -= (now - clock.last) / 1000; clock.last = now; if (clock.left <= 0) { clock.left = 0; clock.run = false; } } paintClock(); }); };
+
+/* step 3: train vs test AUC as the brain grows */
+VIZ.brain = (cv) => { const { g, W, H } = fit(cv);
+  const B = [['4 neurons', '129 weights', 0.854, 0.846], ['16', '513', 0.879, 0.831], ['64 → 32', '4,097', 0.989, 0.757], ['256 → 128 → 64', '49,153', 0.993, 0.749]];
+  const pad = { l: 60, r: 30, t: 56, b: 62 }, lo = 0.7, hi = 1.0, gw = (W - pad.l - pad.r) / B.length, bw = Math.min(70, gw * 0.28);
+  const Y = (v) => H - pad.b - (H - pad.t - pad.b) * (v - lo) / (hi - lo);
+  frames((t) => { g.clearRect(0, 0, W, H);
+    for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v); g.strokeStyle = T.grid; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); label(g, v.toFixed(1), pad.l - 10, y + 4, { a: 'right', s: 12, c: T.muted }); }
+    label(g, 'AUC', pad.l, pad.t - 12, { s: 12, c: T.muted });
+    B.forEach(([name, wts, tr, te], k) => { const p = ease((t - k * 500) / 700), cx = pad.l + gw * (k + 0.5);
+      [[tr, 'rgba(163,173,189,0.55)', -1], [te, te < 0.8 ? T.coral : T.teal, 1]].forEach(([v, c, s]) => { const x = cx + s * (bw / 2 + 4) - bw / 2, top = Y(lo + (v - lo) * p);
+        g.fillStyle = c; g.fillRect(x, top, bw, H - pad.b - top); if (p > 0.98) label(g, v.toFixed(2), x + bw / 2, top - 8, { a: 'center', s: 14, c: T.text, w: 700 }); });
+      label(g, name, cx, H - pad.b + 24, { a: 'center', s: 14, c: T.text, f: SANS }); label(g, wts + (k ? ' weights' : ''), cx, H - pad.b + 44, { a: 'center', s: 12, c: T.muted }); });
+    label(g, '■ customers it studied (train)', W - pad.r, 14, { a: 'right', s: 12, c: T.text2 }); label(g, '■ new customers (test)', W - pad.r - 270, 14, { a: 'right', s: 12, c: T.teal });
+    return t < 3400; }); };
 
 // ── navigation (same keys as every deck in this course)
 const slides = [...document.querySelectorAll('.slide')]; let i = 0;
