@@ -578,7 +578,7 @@ function show(n) {
   document.getElementById('hud').textContent = (i + 1) + ' / ' + slides.length + '  ·  ← → navigate · F fullscreen · N notes';
   document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
   document.getElementById('notes').textContent = slides[i].dataset.notes || '';
-  history.replaceState(null, '', '#' + (i + 1));
+  try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) { }   // previews in sandboxed frames block this
   stopAll(); const s = slides[i]; setTimeout(() => { if (slides[i] === s) activate(s); }, 60);
 }
 addEventListener('keydown', (e) => {
