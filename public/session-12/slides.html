@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ISOM 835 · Session 12 · Neural Nets, Text & the AI-Assisted Analyst</title>
-<meta name="description" content="Session 12 slides for ISOM 835: what a neural network is, an honest race against boosting on Telco, teaching a model to read 3,000 customer reviews with a bag of words and sentence embeddings, search by meaning, zero-shot LLM labels, the four checks for AI-written notebooks, and the paired dry runs with a timer.">
+<meta name="description" content="Session 12 slides for ISOM 835: what a neural network is, an honest race against boosting on Telco, teaching a model to read 3,000 customer reviews with a bag of words and sentence embeddings, search by meaning, zero-shot LLM labels, a tiny GPT grown with the 2019 and 2026 recipes, the four checks for AI-written notebooks, and the paired dry runs with a timer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -336,6 +336,19 @@ chance = squash( <span class="f">w₁</span>·tenure + <span class="f">w₂</spa
     <tr><td>best for</td><td>simple, high volume, auditable</td><td>most business text</td><td>small jobs, a first batch of labels</td></tr>
   </table>
   <p class="sub">Smart combo: the LLM labels a few hundred, <b>a person checks them</b>, a fast model takes over.</p>
+</section>
+
+<section class="slide" data-notes="Optional, during the break or right after Part 2: open the Tiny GPT Lab on the session page, T4 GPU runtime, run all. Same tiny GPT, same 3,000 reviews, same 400 steps, two recipes. The 2019 GPT-2 recipe at step 400 still writes word salad; the 2026 speedrun recipe writes real phrases, and reaches the 2019 recipe's best score at step 100, about 4 times fewer steps. The world-scale version of the same story: GPT-2 cost about 43,000 dollars in 2019; nanochat trains a model as good in 1.65 hours, about 40 dollars, and some of the tricks were found by AI agents running experiments overnight (Karpathy's autoresearch).">
+  <div class="kicker">Go further · the Tiny GPT Lab</div>
+  <h2>Same tiny GPT. <span class="grad">Two recipes.</span></h2>
+  <div class="two">
+    <div class="card"><div class="label">2019 recipe · step 400</div><p class="review">"The actish leas rars intful."</p></div>
+    <div class="card"><div class="label">2026 recipe · step 400</div><p class="review">"The acting was cracked the phone I've had..."</p></div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="label">our 3,000 reviews</div><div class="num">4×</div><p>fewer steps to reach the 2019 recipe's best score</p></div>
+    <div class="card"><div class="label">a GPT-2-quality model</div><div class="num">$43K → ~$40</div><p>2019 vs 2026 (nanochat, 1.65 hours on 8 GPUs)</p></div>
+  </div>
 </section>
 
 <!-- ───────── Part 3 ───────── -->

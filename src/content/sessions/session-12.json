@@ -105,7 +105,7 @@
     {
       "title": "Session 12 Slides — Neural Nets, Text & the AI-Assisted Analyst",
       "url": "/session-12/slides.html",
-      "description": "The deck from class: a neural network with signals flowing through it, place your bet, the honest race on Telco, the brain too big for the job as a chart, words in a bag, two opposite reviews with the exact same bag, where the bag breaks, an illustrated map of meaning, search by meaning, the AI-written notebook with three hidden problems, and a dry-run timer (S start, R reset, 2 for feedback). Arrow keys to navigate, F for fullscreen, N for speaker notes.",
+      "description": "The deck from class: a neural network with signals flowing through it, place your bet, the honest race on Telco, the brain too big for the job as a chart, words in a bag, two opposite reviews with the exact same bag, where the bag breaks, an illustrated map of meaning, search by meaning, a tiny GPT grown with the 2019 and 2026 recipes, the AI-written notebook with three hidden problems, and a dry-run timer (S start, R reset, 2 for feedback). Arrow keys to navigate, F for fullscreen, N for speaker notes.",
       "icon": "presentation",
       "badge": "Slides",
       "badgeType": "interactive",
@@ -117,6 +117,15 @@
       "description": "Written for first-timers: eleven steps with quick checks. Draw a neural network, bet on and run the race against logistic regression and boosting on Telco, watch a brain too big memorize, turn 3,000 real reviews into a bag of words (and see two opposite reviews land in the same bag), test six tricky reviews, switch to sentence embeddings, search by meaning, optionally ask an AI to label reviews with no training, audit an AI-written notebook with the four checks, and the five-beat dry-run checklist. Runs in about a minute.",
       "icon": "code",
       "badge": "Hands-On",
+      "badgeType": "interactive",
+      "linkText": "Open in Colab"
+    },
+    {
+      "title": "Go further · Grow a Tiny GPT: the 2019 Recipe vs the 2026 Recipe",
+      "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-12/ISOM835_Tiny_GPT_Lab.ipynb",
+      "description": "Grow a small GPT from nothing on our 3,000 reviews, twice: once with the 2019 GPT-2 recipe, once with the tricks the NanoGPT speedrun community found in 2024–2026 (the Muon optimizer, RMSNorm, rotary positions, ReLU², a flat-then-cooldown schedule). Same size, same data, same 400 steps: the 2026 recipe reaches the 2019 recipe's best score in about a quarter of the steps and writes real phrases. Then temperature, and why a model that only read reviews confidently writes nonsense about banks (hallucination). Choose a T4 GPU runtime: about a minute.",
+      "icon": "code",
+      "badge": "Go Further",
       "badgeType": "interactive",
       "linkText": "Open in Colab"
     },
