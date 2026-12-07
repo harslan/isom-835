@@ -130,6 +130,15 @@
       "linkText": "Open in Colab"
     },
     {
+      "title": "Go further · The Vision Lab: Teach a Computer to See (2026 Edition)",
+      "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-12/ISOM835_Vision_Lab.ipynb",
+      "description": "A flower and garden shop must tag 3,670 product photos. Train a small network from scratch (about 59% right), then borrow the eyes of a model pretrained on a million photos and put a plain logistic regression on top (about 93% right). With borrowed eyes, 10 labeled photos per kind beat from-scratch with all of them. Then visual search (find more like this), error analysis that even catches a mislabeled photo, optional zero-shot tagging by name with Google's SigLIP 2, and a map of the 2026 state of the art: DINOv3, SigLIP 2, SAM 3, vision-language assistants. Choose a T4 GPU runtime: about 2 minutes.",
+      "icon": "code",
+      "badge": "Go Further",
+      "badgeType": "interactive",
+      "linkText": "Open in Colab"
+    },
+    {
       "title": "Sentiment Labelled Sentences — the dataset (UCI)",
       "url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
       "description": "Kotzias et al. (KDD 2015): 3,000 one-sentence reviews from Amazon, Yelp and IMDB, 1,000 each, half positive and half negative (CC BY 4.0). Hosted in our course repo so it loads in Colab in a second.",
