@@ -98,6 +98,10 @@ main{position:relative;padding:2.2rem 3rem;overflow:hidden;display:flex;flex-dir
 .encore .pg{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--teal),var(--peri),var(--coral));transition:width .5s linear}
 .encore .hint{position:absolute;right:1.2rem;bottom:1rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#56628a}
 .encore svg text{font-family:'DM Sans',sans-serif}
+.floater{position:absolute;bottom:0;font-size:3rem;pointer-events:none;z-index:5;animation:floatup 3.2s cubic-bezier(.2,.6,.3,1) forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+@keyframes floatup{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-60px) scale(1.15)}100%{transform:translateY(-70vh) translateX(var(--dx)) scale(1);opacity:0}}
+.rxline{font-size:1.5rem;display:flex;gap:1rem;color:var(--dim);font-family:'Sora',sans-serif;font-weight:700}
+.rxline span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -209,7 +213,7 @@ function stageHTML() {
   return `<div class="stage">
     <div class="top"><div><div class="kicker">Now presenting</div><h2 id="sName"></h2><div class="pitch" id="sPitch"></div><div class="mem" id="sMem"></div></div>
       <div class="clock"><div class="tm" id="tm">0:00</div><div class="ph" id="ph">Presentation · 8 min</div><button class="sbtn" id="restart">Restart clock</button></div></div>
-    <div class="live"><div class="count"><b id="sN">0</b> notes from the front row</div>
+    <div class="live"><div class="count"><b id="sN">0</b> notes from the front row</div><div class="rxline" id="rxline"></div>
       <div class="acts"><button class="sbtn" id="bReveal">Reveal the room</button><button class="sbtn" id="bQ">Questions</button><button class="sbtn" id="bNext">Next team ▶</button></div></div>
     <div class="panel">
       <div class="box"><h3>The room's verdict</h3><div class="vbar" id="vbar"></div>
@@ -255,6 +259,33 @@ function tick() {
   $('tm').className = 'tm' + (s >= 600 ? ' over' : s >= 480 ? ' qa' : '');
   $('ph').textContent = s >= 600 ? 'Time · wrap up' : s >= 480 ? 'Q&A · 2 min' : 'Presentation · 8 min';
 }
+
+// ---------- reactions ----------
+const RX = "https://rwaudkmwpzvipqstnptc.supabase.co/functions/v1/front-row-react";
+const EMO = { clap: '👏', fire: '🔥', idea: '💡', wow: '🤯' };
+let RXC = {}, rxSince = 0;
+function rxCounts(id) { return RXC[id] || {}; }
+function rxText(id) { const c = rxCounts(id); return Object.keys(EMO).filter((k) => c[k]).map((k) => `<span>${EMO[k]} ${c[k]}</span>`).join(''); }
+async function rxPoll() {
+  if (!B) return;
+  try {
+    const r = await fetch(RX, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'stream', admin: ADMIN, since: rxSince }) }).then((x) => x.json());
+    if (r.error) return;
+    RXC = {}; (r.counts || []).forEach((c) => { (RXC[c.team_id] = RXC[c.team_id] || {})[c.kind] = c.n; });
+    const fresh = (r.recent || []).slice(0, 25).reverse();
+    fresh.forEach((x, i) => setTimeout(() => spawn(EMO[x.kind]), i * 90));
+    rxSince = r.last || rxSince;
+    if ($('rxline') && B.current != null) $('rxline').innerHTML = rxText(B.current);
+  } catch (e) {}
+}
+function spawn(ch) {
+  const m = $('main'); if (!m || !ch) return;
+  const f = document.createElement('div'); f.className = 'floater'; f.textContent = ch;
+  f.style.left = (62 + Math.random() * 33) + '%'; f.style.setProperty('--dx', ((Math.random() - .5) * 160) + 'px');
+  f.style.fontSize = (2.4 + Math.random() * 1.6) + 'rem';
+  m.appendChild(f); setTimeout(() => f.remove(), 3300);
+}
+setInterval(rxPoll, 1500);
 
 // ---------- class memory ----------
 $('memory').onclick = async () => { try { await Promise.all(['800 78px Sora', '600 22px "JetBrains Mono"', '500 28px "DM Sans"', '700 26px "DM Sans"'].map((f) => document.fonts.load(f))); } catch (e) {} drawMemory(); $('ov').classList.add('on'); };
@@ -339,6 +370,7 @@ function buildEncore() {
     S.push(`<div class="sl"><div class="k">Story ${i + 1} of ${T.length}${t.members ? ' · ' + esc(t.members) : ''}</div><div class="mid">${esc(t.name)}</div><div class="sub">${esc(t.pitch)}</div>
       <div class="words">${ws.map(([w, n], j) => `<span style="font-size:${1.4 + 2.4 * n / mx}rem;color:${COLORS[(i + j) % COLORS.length]};animation-delay:${.25 + .12 * j}s">${esc(w)}</span>`).join('')}</div>
       ${line ? `<div class="quote">“${esc(line)}”</div>` : ''}
+      ${rxText(t.id) ? `<div class="rxline" style="justify-content:center;margin-top:.9em;font-size:clamp(1.3rem,2.4vw,2rem)">${rxText(t.id)}</div>` : ''}
       <div class="act"><b>${act}%</b> of the room would act on it</div>
       <div class="vb"><i style="width:${100 * t.yes / t.n}%;background:var(--lime)"></i><i style="width:${100 * t.maybe / t.n}%;background:var(--amber)"></i><i style="width:${100 * t.notyet / t.n}%;background:var(--coral)"></i></div></div>`);
   });
