@@ -94,15 +94,16 @@ a{color:var(--teal)}
       <div class="kicker" id="fFor"></div>
       <h2 id="fName"></h2>
       <p class="pitch" id="fPitch"></p>
+      <p class="small" style="color:var(--teal);margin-top:.6rem;font-weight:700">10 seconds: tap a verdict and send. Everything else is a bonus.</p>
       <label>Would you act on their model?</label>
       <div class="verdicts" id="fVerdict">
         <button data-v="yes"><b>Yes</b>I'd act on it</button>
         <button data-v="maybe"><b>Maybe</b>with changes</button>
         <button data-v="notyet"><b>Not yet</b>needs more</button>
       </div>
-      <label>Your forecast: what % of the room will say <b>Yes</b>?</label>
+      <label>Quick guess: what % of the room will say <b>Yes</b>? <span class="opt">(we check at the end)</span></label>
       <div class="fc"><input type="range" id="fFc" min="0" max="100" step="5" value="50"><output id="fFcOut">50%</output></div>
-      <label for="fWord">This project in one word</label>
+      <label for="fWord">This project in one word <span class="opt">(optional)</span></label>
       <input id="fWord" type="text" maxlength="24" placeholder="e.g. convincing">
       <label for="fLanded">What landed for you <span class="opt">(optional)</span></label>
       <textarea id="fLanded" maxlength="240" placeholder="The slide, number or moment that worked"></textarea>
@@ -119,7 +120,7 @@ a{color:var(--teal)}
 
     <h3>Presenting tonight?</h3>
     <div class="card">
-      <p class="dim small">One person per team adds the team once. Your phone then gets a private page with everything the room tells you.</p>
+      <p class="dim small"><b style="color:var(--text)">Only one person per team</b> adds the team, once. Check the list above first. Your phone then gets a private page with everything the room tells you.</p>
       <button class="btn ghost" id="rOpen">Add my team</button>
       <div id="rForm" class="hide">
         <label for="rName">Team or project name</label>
