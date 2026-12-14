@@ -106,6 +106,15 @@
   ],
   "resources": [
     {
+      "title": "Front Row — your phone during the presentations",
+      "url": "/front-row/?c=STORY",
+      "description": "Tonight's live feedback page. For each team: would you act on their model, your forecast of how the room will vote, one word, what landed and the question you'd ask. Presenting teams add themselves once and get a private page with everything the room said.",
+      "icon": "users",
+      "badge": "Live",
+      "badgeType": "interactive",
+      "linkText": "Take your seat"
+    },
+    {
       "title": "Session 13 Notebook — Ship It",
       "url": "https://colab.research.google.com/github/harslan/isom-835/blob/master/public/session-13/ISOM835_Session13_Ship_It.ipynb",
       "description": "joblib persistence and reload, a ten-line MLflow run, a Gradio demo of the churn pipeline, an Evidently drift report on a shifted sample, and the launch checklist.",

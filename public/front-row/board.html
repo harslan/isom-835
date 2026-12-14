@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front Row Board · ISOM 835</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Front Row board for the ISOM 835 final presentations: who is presenting, the room's verdict and forecast, words, what landed, questions, and the class memory image.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0f1c;--card:#141a2c;--card2:#1a2238;--line:rgba(124,140,255,.22);--peri:#7c8cff;--teal:#3ee6c4;--amber:#f5b942;--coral:#ff6b8b;--lime:#7ee787;--text:#eef1fb;--dim:#93a0bd}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.4;height:100vh;overflow:hidden;
+  background-image:radial-gradient(ellipse at 60% -20%,rgba(124,140,255,.2),transparent 60%)}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.grad{background:linear-gradient(135deg,var(--teal),var(--peri) 55%,var(--coral));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.dim{color:var(--dim)}
+.app{display:grid;grid-template-columns:300px 1fr;height:100vh}
+aside{border-right:1px solid var(--line);padding:1.1rem 1rem;display:flex;flex-direction:column;gap:.9rem;overflow:auto;background:rgba(11,15,28,.7)}
+aside h1{font-family:'Sora',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.join{background:#fff;border-radius:14px;padding:.7rem;text-align:center;color:#0b0f1c}
+.join #qr{display:flex;justify-content:center}
+.join #qr img{width:100%;height:auto;max-width:250px;display:block}
+.join .u{font-family:'JetBrains Mono',monospace;font-size:.78rem;margin-top:.4rem;word-break:break-all}
+.join .c{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.5rem;letter-spacing:.18em}
+.tl .t{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.55rem .6rem;border-radius:11px;cursor:pointer;border:1px solid transparent}
+.tl .t:hover{background:var(--card)}
+.tl .t.on{background:rgba(124,140,255,.18);border-color:var(--peri)}
+.tl .t .nm{font-weight:700;font-size:.95rem}
+.tl .t .n{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--dim)}
+.tl .x{opacity:0;color:var(--coral);font-size:.8rem;margin-left:.3rem}
+.tl .t:hover .x{opacity:.8}
+.sbtn{appearance:none;border:1px solid #3a4670;background:var(--card);color:var(--text);border-radius:11px;padding:.55rem .7rem;font:700 .88rem 'DM Sans',sans-serif;cursor:pointer;width:100%}
+.sbtn.on{border-color:var(--teal);color:var(--teal)}
+main{position:relative;padding:2.2rem 3rem;overflow:hidden;display:flex;flex-direction:column}
+.splash{margin:auto;text-align:center;max-width:900px}
+.splash h2{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(3rem,7vw,6rem);letter-spacing:-.03em;line-height:1}
+.splash p{font-size:clamp(1.1rem,2vw,1.6rem);color:var(--dim);margin-top:1rem}
+.splash .steps{display:flex;gap:1rem;justify-content:center;margin-top:2rem;flex-wrap:wrap}
+.splash .steps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;max-width:250px;text-align:left;font-size:1.05rem}
+.splash .steps b{display:block;font-family:'Sora',sans-serif;color:var(--teal);margin-bottom:.2rem}
+.stage{display:flex;flex-direction:column;height:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
+.top h2{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(2.4rem,5.2vw,4.6rem);letter-spacing:-.03em;line-height:1.02;margin:.3rem 0 .5rem}
+.top .pitch{font-size:clamp(1.1rem,1.9vw,1.6rem);color:var(--dim);max-width:900px}
+.top .mem{font-size:1.05rem;color:var(--dim);margin-top:.5rem}
+.clock{text-align:right;flex-shrink:0}
+.clock .tm{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:3.6rem;line-height:1;color:var(--teal)}
+.clock .tm.qa{color:var(--amber)} .clock .tm.over{color:var(--coral)}
+.clock .ph{font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:.3rem}
+.clock button{margin-top:.5rem;width:auto}
+.live{display:flex;align-items:center;gap:1.4rem;margin:1.6rem 0 1rem}
+.count{font-family:'Sora',sans-serif;font-weight:800;font-size:1.5rem}
+.count b{font-size:2.6rem;color:var(--teal)}
+.acts{display:flex;gap:.6rem;margin-left:auto}
+.acts .sbtn{width:auto;padding:.7rem 1rem;font-size:1rem}
+.panel{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:1.4rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.3rem 1.5rem;overflow:hidden;position:relative}
+.box h3{font-family:'Sora',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:.8rem;color:var(--dim)}
+.vbar{display:flex;height:46px;border-radius:14px;overflow:hidden;background:#222b45}
+.vbar i{display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;color:#0b0f1c;font-style:normal;transition:width .8s cubic-bezier(.2,.8,.2,1);white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:1.2rem;margin-top:.6rem;color:var(--dim);font-size:.95rem}
+.legend span::before{content:'';display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.35rem;vertical-align:middle;background:var(--c)}
+.versus{margin-top:1.4rem;font-size:1.35rem;line-height:1.4}
+.versus b{font-family:'Sora',sans-serif;font-size:2rem}
+.cloud{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;margin-top:1.2rem}
+.cloud span{font-family:'Sora',sans-serif;font-weight:800;line-height:1.1;animation:pop .5s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.lines p{font-size:1.25rem;padding:.7rem 1rem;margin:0 0 .7rem;border-left:4px solid var(--teal);background:rgba(62,230,196,.07);border-radius:0 12px 12px 0;animation:pop .5s both}
+.lines.q p{border-color:var(--amber);background:rgba(245,185,66,.08)}
+.veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(20,26,44,.94);backdrop-filter:blur(6px);font-size:1.3rem;color:var(--dim);padding:2rem;z-index:2}
+.veil b{display:block;font-family:'Sora',sans-serif;color:var(--text);font-size:1.6rem;margin-bottom:.4rem}
+.gate{margin:20vh auto;max-width:420px;text-align:center}
+.gate input{width:100%;background:var(--card);border:1.5px solid #3a4670;border-radius:13px;color:var(--text);font:700 1.3rem 'JetBrains Mono',monospace;padding:.8rem;text-align:center;letter-spacing:.2em;margin:1rem 0}
+.overlay{position:fixed;inset:0;background:rgba(5,7,14,.92);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem}
+.overlay.on{display:flex}
+.overlay canvas{max-width:94vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.overlay .row{display:flex;gap:.7rem}
+.overlay .sbtn{width:auto;padding:.7rem 1.2rem;font-size:1rem}
+.err{color:var(--coral);font-weight:700}
+.status{font-size:.8rem;color:var(--dim)}
+.status.bad{color:var(--coral)}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" style="display:none">
+  <div class="kicker">ISOM 835 · Front Row board</div>
+  <input id="adm" placeholder="ADMIN CODE" autocapitalize="characters">
+  <button class="sbtn" id="admGo">Open the board</button>
+  <p class="err" id="admErr"></p>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <aside>
+    <div><div class="kicker">ISOM 835 · Finals</div><h1><span class="grad">Front Row</span></h1></div>
+    <div class="join"><div id="qr"></div><div class="u" id="url"></div><div class="c" id="code"></div></div>
+    <div>
+      <div class="kicker" style="margin-bottom:.4rem">Tonight's teams · tap to present</div>
+      <div class="tl" id="tl"><p class="dim" style="font-size:.9rem">Teams add themselves from their phones.</p></div>
+    </div>
+    <button class="sbtn" id="none">Clear the stage</button>
+    <button class="sbtn" id="memory">✦ Class memory</button>
+    <button class="sbtn" id="openBtn"></button>
+    <div class="status" id="status"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="overlay" id="ov">
+  <canvas id="mem" width="1920" height="1080"></canvas>
+  <div class="row"><button class="sbtn" id="dl">Download PNG</button><button class="sbtn" id="ovClose">Close</button></div>
+</div>
+
+<script>
+const FN = "https://rwaudkmwpzvipqstnptc.supabase.co/functions/v1/front-row";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(body) {
+  const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: 'No answer from the server.' }));
+  if (!r.ok || j.error) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+let ADMIN = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+let B = null, qrDone = false, view = { reveal: false, questions: false }, lastCurrent = undefined;
+const startKey = (id) => 'fr_start_' + id;
+const COLORS = ['#3ee6c4', '#7c8cff', '#f5b942', '#ff6b8b', '#7ee787', '#8fe9ff', '#c9a2ff'];
+
+// ---------- gate ----------
+$('admGo').onclick = async () => { ADMIN = $('adm').value.trim().toUpperCase(); try { B = await api({ action: 'board', admin: ADMIN }); location.hash = ADMIN; boot(); } catch (e) { $('admErr').textContent = e.message; } };
+$('adm').onkeydown = (e) => { if (e.key === 'Enter') $('admGo').click(); };
+
+function boot() {
+  $('gate').style.display = 'none'; $('app').style.display = 'grid';
+  render(); setInterval(poll, 3000); setInterval(tick, 500);
+}
+async function poll() {
+  try { B = await api({ action: 'board', admin: ADMIN }); $('status').textContent = 'Live · updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); $('status').className = 'status'; render(); }
+  catch (e) { $('status').textContent = 'Reconnecting… ' + e.message; $('status').className = 'status bad'; }
+}
+
+// ---------- sidebar ----------
+function renderSide() {
+  if (!qrDone) {
+    const url = location.origin + '/front-row/?c=' + encodeURIComponent(B.code);
+    $('url').textContent = location.host + '/front-row';
+    $('code').textContent = B.code;
+    $('qr').innerHTML = B.code === 'STORY' ? '<img src="qr.svg" alt="QR code for Front Row">' : esc(url);
+    qrDone = true;
+  }
+  $('tl').innerHTML = B.teams.length ? B.teams.map((t) => `<div class="t${t.id === B.current ? ' on' : ''}" data-id="${t.id}"><div><div class="nm">${esc(t.name)}</div><div class="dim" style="font-size:.78rem">${esc(t.members)}</div></div><div><span class="n">${t.n}</span><span class="x" data-rm="${t.id}" title="Remove team">✕</span></div></div>`).join('')
+    : '<p class="dim" style="font-size:.9rem">Teams add themselves from their phones.</p>';
+  $('tl').querySelectorAll('.t').forEach((el) => el.onclick = (e) => {
+    const rm = e.target.dataset.rm;
+    if (rm) { if (confirmRemove(Number(rm))) return; return; }
+    setCurrent(Number(el.dataset.id));
+  });
+  $('openBtn').textContent = B.open ? 'Notes are open · tap to close' : 'Notes are closed · tap to open';
+  $('openBtn').classList.toggle('on', B.open);
+}
+let pendingRemove = null;
+function confirmRemove(id) {
+  // two taps to remove (no browser dialogs)
+  if (pendingRemove === id) { pendingRemove = null; api({ action: 'remove', admin: ADMIN, team_id: id }).then(poll); return true; }
+  pendingRemove = id; $('status').textContent = 'Tap ✕ again to remove that team.'; setTimeout(() => { if (pendingRemove === id) pendingRemove = null; }, 4000); return true;
+}
+async function setCurrent(id) {
+  try { await api({ action: 'current', admin: ADMIN, team_id: id }); if (id != null && !localStorage.getItem(startKey(id))) localStorage.setItem(startKey(id), Date.now()); view = { reveal: false, questions: false }; await poll(); } catch (e) { $('status').textContent = e.message; }
+}
+$('none').onclick = () => setCurrent(null);
+$('openBtn').onclick = async () => { await api({ action: 'open', admin: ADMIN, open: !B.open }); poll(); };
+
+// ---------- stage ----------
+function render() {
+  renderSide();
+  const t = B.teams.find((x) => x.id === B.current);
+  if (B.current !== lastCurrent) { lastCurrent = B.current; $('main').innerHTML = t ? stageHTML() : splashHTML(); wireStage(); }
+  if (t) fillStage(t);
+}
+function splashHTML() {
+  const n = B.teams.reduce((a, t) => a + t.n, 0);
+  return `<div class="splash"><div class="kicker">Mon Dec 14 · Final presentations</div><h2><span class="grad">Your prediction stories</span></h2>
+    <p>Scan the code. Your phone is a front-row seat.</p>
+    <div class="steps"><div><b>Verdict</b>Would you act on their model? Yes, Maybe, Not yet.</div><div><b>Forecast</b>What % of the room will say Yes? We'll score the room.</div><div><b>Words</b>One word, what landed, and the question you'd ask.</div></div>
+    ${n ? `<p style="margin-top:2rem">${n} notes from the front row so far.</p>` : ''}</div>`;
+}
+function stageHTML() {
+  return `<div class="stage">
+    <div class="top"><div><div class="kicker">Now presenting</div><h2 id="sName"></h2><div class="pitch" id="sPitch"></div><div class="mem" id="sMem"></div></div>
+      <div class="clock"><div class="tm" id="tm">0:00</div><div class="ph" id="ph">Presentation · 8 min</div><button class="sbtn" id="restart">Restart clock</button></div></div>
+    <div class="live"><div class="count"><b id="sN">0</b> notes from the front row</div>
+      <div class="acts"><button class="sbtn" id="bReveal">Reveal the room</button><button class="sbtn" id="bQ">Questions</button><button class="sbtn" id="bNext">Next team ▶</button></div></div>
+    <div class="panel">
+      <div class="box"><h3>The room's verdict</h3><div class="vbar" id="vbar"></div>
+        <div class="legend"><span style="--c:var(--lime)">Yes, I'd act on it</span><span style="--c:var(--amber)">Maybe</span><span style="--c:var(--coral)">Not yet</span></div>
+        <div class="versus" id="versus"></div><div class="cloud" id="cloud"></div>
+        <div class="veil" id="veil1"><div><b>Hidden while they present</b>So nobody votes with the crowd. Press <i>Reveal the room</i> after the talk.</div></div></div>
+      <div class="box"><h3 id="rightTitle">What landed</h3><div class="lines" id="lines"></div>
+        <div class="veil" id="veil2"><div><b>Hidden while they present</b>Press <i>Questions</i> at Q&amp;A time to read the room's questions.</div></div></div>
+    </div></div>`;
+}
+function wireStage() {
+  if (!$('bReveal')) return;
+  $('bReveal').onclick = () => { view.reveal = !view.reveal; if (view.reveal) view.questions = false; render(); };
+  $('bQ').onclick = () => { view.questions = !view.questions; if (view.questions) view.reveal = false; render(); };
+  $('bNext').onclick = () => { const i = B.teams.findIndex((x) => x.id === B.current); const nx = B.teams[i + 1]; setCurrent(nx ? nx.id : null); };
+  $('restart').onclick = () => { localStorage.setItem(startKey(B.current), Date.now()); tick(); };
+}
+function fillStage(t) {
+  $('sName').textContent = t.name; $('sPitch').textContent = t.pitch; $('sMem').textContent = t.members;
+  $('sN').textContent = t.n;
+  $('bReveal').classList.toggle('on', view.reveal); $('bQ').classList.toggle('on', view.questions);
+  const N = Math.max(t.n, 1), pct = (k) => Math.round(100 * t[k] / N);
+  $('vbar').innerHTML = t.n ? [['yes', 'var(--lime)'], ['maybe', 'var(--amber)'], ['notyet', 'var(--coral)']].map(([k, c]) => `<i style="width:${100 * t[k] / N}%;background:${c}">${t[k] ? pct(k) + '%' : ''}</i>`).join('') : '';
+  const act = pct('yes');
+  $('versus').innerHTML = t.n ? `The room forecast <b style="color:var(--peri)">${Math.round(t.forecast)}%</b> would act on it. <b style="color:var(--lime)">${act}%</b> did.` : 'No notes yet.';
+  const words = {}; t.notes.forEach((x) => { const w = (x.word || '').toLowerCase().replace(/[^\p{L}\p{N}'-]/gu, ''); if (w) words[w] = (words[w] || 0) + 1; });
+  const ws = Object.entries(words).sort((a, b) => b[1] - a[1]).slice(0, 24), mx = ws.length ? ws[0][1] : 1;
+  const sig = ws.map((w) => w.join(':')).join('|');
+  if ($('cloud').dataset.sig !== sig) { $('cloud').dataset.sig = sig; $('cloud').innerHTML = ws.map(([w, n], i) => `<span style="font-size:${1.1 + 2.2 * n / mx}rem;color:${COLORS[i % COLORS.length]}">${esc(w)}</span>`).join(''); }
+  const items = view.questions ? t.notes.filter((x) => x.question).map((x) => x.question) : t.notes.filter((x) => x.landed).map((x) => x.landed);
+  $('rightTitle').textContent = view.questions ? 'Questions from the room' : 'What landed';
+  $('lines').className = 'lines' + (view.questions ? ' q' : '');
+  const sig2 = (view.questions ? 'q' : 'l') + items.length;
+  if ($('lines').dataset.sig !== sig2) { $('lines').dataset.sig = sig2; $('lines').innerHTML = items.length ? items.slice(-7).reverse().map((s) => `<p>${esc(s)}</p>`).join('') : '<p class="dim" style="border:0;background:none">Nothing here yet.</p>'; }
+  $('veil1').style.display = view.reveal ? 'none' : 'flex';
+  $('veil2').style.display = view.reveal || view.questions ? 'none' : 'flex';
+}
+function tick() {
+  if (!B || B.current == null || !$('tm')) return;
+  const s0 = Number(localStorage.getItem(startKey(B.current)) || Date.now()), s = Math.max(0, Math.floor((Date.now() - s0) / 1000));
+  const m = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0');
+  $('tm').textContent = `${m}:${ss}`;
+  $('tm').className = 'tm' + (s >= 600 ? ' over' : s >= 480 ? ' qa' : '');
+  $('ph').textContent = s >= 600 ? 'Time · wrap up' : s >= 480 ? 'Q&A · 2 min' : 'Presentation · 8 min';
+}
+
+// ---------- class memory ----------
+$('memory').onclick = async () => { try { await Promise.all(['800 78px Sora', '600 22px "JetBrains Mono"', '500 28px "DM Sans"', '700 26px "DM Sans"'].map((f) => document.fonts.load(f))); } catch (e) {} drawMemory(); $('ov').classList.add('on'); };
+$('ovClose').onclick = () => $('ov').classList.remove('on');
+$('dl').onclick = () => { const a = document.createElement('a'); a.download = 'ISOM835-Fall2026-Front-Row.png'; a.href = $('mem').toDataURL('image/png'); a.click(); };
+function wrap(g, text, x, y, w, lh, maxLines) {
+  const words = String(text || '').split(/\s+/); let line = '', n = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (g.measureText(test).width > w && line) {
+      if (n === maxLines - 1) { while (g.measureText(line + '…').width > w && line.length) line = line.slice(0, -1); g.fillText(line + '…', x, y + n * lh); return n + 1; }
+      g.fillText(line, x, y + n * lh); n++; line = words[i];
+    } else line = test;
+  }
+  if (line) { g.fillText(line, x, y + n * lh); n++; }
+  return n;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawMemory() {
+  const c = $('mem'), g = c.getContext('2d'), W = 1920, H = 1080;
+  const bg = g.createRadialGradient(W * .6, -200, 100, W * .6, 0, 1500); bg.addColorStop(0, '#1d2550'); bg.addColorStop(1, '#0b0f1c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // stars
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 220; i++) { g.globalAlpha = .15 + .5 * rnd(); g.fillStyle = '#cfd8ff'; g.beginPath(); g.arc(rnd() * W, rnd() * H, rnd() * 1.6, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  g.fillStyle = '#3ee6c4'; g.font = '600 22px "JetBrains Mono"'; g.fillText('ISOM 835 · PREDICTIVE ANALYTICS & MACHINE LEARNING · SUFFOLK UNIVERSITY · FALL 2026', 90, 92);
+  const tg = g.createLinearGradient(90, 0, 1100, 0); tg.addColorStop(0, '#3ee6c4'); tg.addColorStop(.55, '#7c8cff'); tg.addColorStop(1, '#ff6b8b');
+  g.fillStyle = tg; g.font = '800 78px Sora'; g.fillText('Our Prediction Stories', 86, 180);
+  g.fillStyle = '#93a0bd'; g.font = '500 28px "DM Sans"'; g.fillText('Final presentations · Monday, December 14, 2026 · what the front row said', 90, 228);
+  const T = B.teams.filter((t) => t.n > 0 || B.teams.length <= 12);
+  const n = Math.max(T.length, 1), cols = n <= 3 ? n : n <= 8 ? 4 : n <= 10 ? 5 : 6, rows = Math.ceil(n / cols);
+  const x0 = 90, y0 = 270, gw = W - 180, gh = 640, gap = 22, cw = (gw - gap * (cols - 1)) / cols, ch = Math.min(320, (gh - gap * (rows - 1)) / rows);
+  T.forEach((t, i) => {
+    const x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap), col = COLORS[i % COLORS.length];
+    g.fillStyle = 'rgba(20,26,44,.92)'; rr(g, x, y, cw, ch, 22); g.fill(); g.strokeStyle = col + '88'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = col; rr(g, x, y, 8, ch, 4); g.fill();
+    const pad = 26; g.fillStyle = '#eef1fb'; g.font = `800 ${ch > 250 ? 34 : 28}px Sora`; let used = wrap(g, t.name, x + pad, y + 50, cw - 2 * pad, 38, 2);
+    g.fillStyle = '#93a0bd'; g.font = `500 ${ch > 250 ? 20 : 17}px "DM Sans"`; used = wrap(g, t.pitch, x + pad, y + 50 + used * 38 + 6, cw - 2 * pad, ch > 250 ? 26 : 22, ch > 250 ? 3 : 2);
+    const N = Math.max(t.n, 1), act = Math.round(100 * t.yes / N);
+    // top words
+    const words = {}; t.notes.forEach((v) => { const w = (v.word || '').toLowerCase(); if (w) words[w] = (words[w] || 0) + 1; });
+    const ws = Object.entries(words).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    let wx = x + pad, wy = y + ch - 86;
+    ws.forEach(([w, k], j) => { g.font = `800 ${16 + 6 * Math.min(k, 3)}px Sora`; const ww = g.measureText(w).width; if (wx + ww > x + cw - pad) return; g.fillStyle = COLORS[(i + j + 1) % COLORS.length]; g.fillText(w, wx, wy); wx += ww + 16; });
+    // verdict strip
+    const by = y + ch - 50, bw = cw - 2 * pad;
+    if (t.n) { let bx = x + pad; [['yes', '#7ee787'], ['maybe', '#f5b942'], ['notyet', '#ff6b8b']].forEach(([k, cc]) => { const w = bw * t[k] / N; g.fillStyle = cc; g.fillRect(bx, by, w, 10); bx += w; }); }
+    g.fillStyle = '#93a0bd'; g.font = '600 17px "JetBrains Mono"'; g.fillText(t.n ? `${act}% would act on it · ${t.n} notes` : 'no notes yet', x + pad, by + 34);
+  });
+  // footer
+  const notes = B.teams.reduce((a, t) => a + t.n, 0), allW = {};
+  B.teams.forEach((t) => t.notes.forEach((v) => { const w = (v.word || '').toLowerCase(); if (w) allW[w] = (allW[w] || 0) + 1; }));
+  const top = Object.entries(allW).sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
+  const fc = (B.forecasters || []).filter((f) => f.teams >= Math.min(3, Math.max(1, B.teams.length - 1)));
+  g.fillStyle = '#eef1fb'; g.font = '700 26px "DM Sans"';
+  g.fillText(`${B.teams.length} stories · ${notes} notes from the front row${top.length ? ' · the room\'s words: ' + top.join(', ') : ''}`, 90, 980);
+  if (fc.length) { g.fillStyle = '#7c8cff'; g.font = '600 24px "DM Sans"'; g.fillText(`Sharpest forecaster in the room: ${fc[0].name}, off by ${Math.round(fc[0].miss)} points on average across ${fc[0].teams} teams`, 90, 1022); }
+}
+
+// ---------- start ----------
+(async () => {
+  if (ADMIN) { try { B = await api({ action: 'board', admin: ADMIN }); boot(); return; } catch (e) { $('admErr').textContent = e.message; } }
+  $('gate').style.display = 'block';
+})();
+</script>
+</body>
+</html>
