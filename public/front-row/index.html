@@ -72,6 +72,10 @@ a{color:var(--teal)}
 .rxhint{font-size:.75rem;color:var(--dim);margin-top:.4rem;text-align:center}
 .flyup{position:fixed;font-size:2rem;pointer-events:none;z-index:8;animation:fly 1.1s ease-out forwards}
 @keyframes fly{to{transform:translateY(-140px) scale(1.4);opacity:0}}
+details.more{margin-top:1rem;border:1px dashed #3a4670;border-radius:14px;padding:.2rem .9rem .6rem}
+details.more summary{cursor:pointer;font-weight:700;color:var(--teal);padding:.6rem 0;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -100,7 +104,7 @@ a{color:var(--teal)}
       <div class="kicker" id="fFor"></div>
       <h2 id="fName"></h2>
       <p class="pitch" id="fPitch"></p>
-      <p class="small" style="color:var(--teal);margin-top:.6rem;font-weight:700">10 seconds: tap a verdict and send. Everything else is a bonus.</p>
+      <p class="small" style="color:var(--teal);margin-top:.6rem;font-weight:700">Three taps: your verdict, your guess, Send.</p>
       <label>You're the executive. Would you act on this model on Monday?</label>
       <div class="verdicts" id="fVerdict">
         <button data-v="yes"><b>Yes</b>I'd act on it</button>
@@ -109,13 +113,15 @@ a{color:var(--teal)}
       </div>
       <label>Quick guess: what % of the room will say <b>Yes</b>? <span class="opt">(we check at the end)</span></label>
       <div class="fc"><input type="range" id="fFc" min="0" max="100" step="5" value="50"><output id="fFcOut">50%</output></div>
-      <label for="fWord">One word you'll remember it by <span class="opt">(optional)</span></label>
+      <details class="more" id="fMore"><summary>＋ Add a word, a moment or a question (optional)</summary>
+      <label for="fWord">One word you'll remember it by</label>
       <input id="fWord" type="text" maxlength="24" placeholder="e.g. overbooking, nurses, $69K">
-      <label for="fLanded">The moment it clicked for you <span class="opt">(optional)</span></label>
+      <label for="fLanded">The moment it clicked for you</label>
       <textarea id="fLanded" maxlength="240" placeholder="The slide, number or sentence that made it click"></textarea>
-      <label for="fQ">The question you'd ask as their boss <span class="opt">(optional)</span></label>
+      <label for="fQ">The question you'd ask as their boss</label>
       <textarea id="fQ" maxlength="240" placeholder="What would you need to hear before saying yes?"></textarea>
-      <button class="btn" id="fSend">Send to the front row</button>
+      </details>
+      <button class="btn" id="fSend">Send</button>
       <div class="err" id="fErr"></div>
     </div>
 
@@ -211,7 +217,8 @@ function pick(id, scroll) {
   verdict = prev.verdict || null; setVerdict();
   $('fFc').value = prev.forecast ?? 50; $('fFcOut').textContent = $('fFc').value + '%';
   $('fWord').value = prev.word || ''; $('fLanded').value = prev.landed || ''; $('fQ').value = prev.question || '';
-  $('fSend').textContent = prev.verdict ? 'Update my note' : 'Send to the front row'; $('fErr').textContent = '';
+  $('fMore').open = !!(prev.word || prev.landed || prev.question);
+  $('fSend').textContent = prev.verdict ? 'Update my note' : 'Send'; $('fErr').textContent = '';
   if (scroll) $('formBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function closeForm() { $('formBox').classList.add('hide'); picked = null; $('nowBox').classList.remove('hide'); }
