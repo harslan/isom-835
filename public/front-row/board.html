@@ -80,6 +80,24 @@ main{position:relative;padding:2.2rem 3rem;overflow:hidden;display:flex;flex-dir
 .err{color:var(--coral);font-weight:700}
 .status{font-size:.8rem;color:var(--dim)}
 .status.bad{color:var(--coral)}
+
+.encore{position:fixed;inset:0;z-index:30;display:none;background:#070a14;background-image:radial-gradient(ellipse at 50% 40%,rgba(124,140,255,.16),transparent 65%);cursor:pointer;overflow:hidden}
+.encore.on{display:flex;align-items:center;justify-content:center}
+.encore .sl{width:min(1250px,90vw);text-align:center;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.encore .k{font-family:'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-size:clamp(.85rem,1.3vw,1.1rem)}
+.encore .big{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(3rem,8vw,7rem);line-height:1.02;letter-spacing:-.03em;margin:.25em 0 .2em}
+.encore .mid{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(2.4rem,5.5vw,5rem);line-height:1.05;letter-spacing:-.03em;margin:.25em 0 .25em}
+.encore .sub{font-size:clamp(1.1rem,2.2vw,1.8rem);color:var(--dim);max-width:1000px;margin:0 auto}
+.encore .words{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.1rem;margin:1.2em 0 .6em}
+.encore .words span{font-family:'Sora',sans-serif;font-weight:800;animation:rise .8s both}
+.encore .quote{margin:1em auto 0;max-width:900px;text-align:left;font-size:clamp(1.1rem,2.1vw,1.7rem);border-left:4px solid var(--teal);background:rgba(62,230,196,.07);padding:.6em 1em;border-radius:0 14px 14px 0}
+.encore .act{margin-top:1.1em;font-size:clamp(1.1rem,2vw,1.6rem);color:var(--dim)}
+.encore .act b{font-family:'Sora',sans-serif;font-size:1.6em;color:var(--lime)}
+.encore .vb{display:flex;height:12px;border-radius:999px;overflow:hidden;max-width:620px;margin:.7em auto 0;background:#222b45}
+.encore .pg{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--teal),var(--peri),var(--coral));transition:width .5s linear}
+.encore .hint{position:absolute;right:1.2rem;bottom:1rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#56628a}
+.encore svg text{font-family:'DM Sans',sans-serif}
 </style>
 </head>
 <body>
@@ -99,12 +117,15 @@ main{position:relative;padding:2.2rem 3rem;overflow:hidden;display:flex;flex-dir
       <div class="tl" id="tl"><p class="dim" style="font-size:.9rem">Teams add themselves from their phones.</p></div>
     </div>
     <button class="sbtn" id="none">Clear the stage</button>
+    <button class="sbtn" id="encoreBtn">★ Encore · end of night</button>
     <button class="sbtn" id="memory">✦ Class memory</button>
     <button class="sbtn" id="openBtn"></button>
     <div class="status" id="status"></div>
   </aside>
   <main id="main"></main>
 </div>
+
+<div class="encore" id="enc"><div id="encSlide"></div><div class="pg" id="encPg"></div><div class="hint">click or → next · ← back · Esc to close</div></div>
 
 <div class="overlay" id="ov">
   <canvas id="mem" width="1920" height="1080"></canvas>
@@ -293,6 +314,57 @@ function drawMemory() {
   g.fillText(`${B.teams.length} stories · ${notes} notes from the front row${top.length ? ' · the room\'s words: ' + top.join(', ') : ''}`, 90, 980);
   if (fc.length) { g.fillStyle = '#7c8cff'; g.font = '600 24px "DM Sans"'; g.fillText(`Sharpest forecaster in the room: ${fc[0].name}, off by ${Math.round(fc[0].miss)} points on average across ${fc[0].teams} teams`, 90, 1022); }
 }
+
+
+// ---------- encore: the end-of-night credits ----------
+let ENC = [], encI = 0, encT = null;
+const SLIDE_MS = 9000;
+function teamWords(t, k) { const w = {}; t.notes.forEach((v) => { const x = (v.word || '').toLowerCase().replace(/[^\p{L}\p{N}'-]/gu, ''); if (x) w[x] = (w[x] || 0) + 1; }); return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, k); }
+function bestLine(t) { const L = t.notes.filter((v) => v.landed && v.landed.length > 12).map((v) => v.landed); return L.sort((a, b) => b.length - a.length)[Math.min(1, L.length - 1)] || L[0] || ''; }
+function calibSVG(T) {
+  const W = 760, H = 520, L = 70, R = 30, Tp = 20, Bm = 60, X = (v) => L + (W - L - R) * v / 100, Y = (v) => H - Bm - (H - Tp - Bm) * v / 100;
+  let g = '';
+  for (let v = 0; v <= 100; v += 25) g += `<line x1="${X(0)}" x2="${X(100)}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(200,220,255,.09)"/><text x="${L - 12}" y="${Y(v) + 5}" fill="#93a0bd" font-size="15" text-anchor="end">${v}%</text><text x="${X(v)}" y="${H - Bm + 26}" fill="#93a0bd" font-size="15" text-anchor="middle">${v}%</text>`;
+  g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(100)}" y2="${Y(100)}" stroke="#93a0bd" stroke-dasharray="6 6" stroke-width="2"/><text x="${X(100)}" y="${Y(84)}" fill="#93a0bd" font-size="14" text-anchor="end">perfectly calibrated</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 8}" fill="#eef1fb" font-size="17" text-anchor="middle">What the room forecast</text><text transform="translate(18 ${(Tp + H - Bm) / 2}) rotate(-90)" fill="#eef1fb" font-size="17" text-anchor="middle">How the room actually voted (% Yes)</text>`;
+  T.forEach((t, i) => { const a = 100 * t.yes / t.n, f = t.forecast, c = COLORS[i % COLORS.length];
+    g += `<line x1="${X(f)}" y1="${Y(f)}" x2="${X(f)}" y2="${Y(a)}" stroke="${c}" stroke-opacity=".35" stroke-width="2"/><circle cx="${X(f)}" cy="${Y(a)}" r="11" fill="${c}"><animate attributeName="r" from="0" to="11" dur=".6s" begin="${.15 * i}s" fill="freeze"/></circle><text x="${X(f) + 16}" y="${Y(a) + 5}" fill="${c}" font-size="16" font-weight="700">${esc(t.name)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:min(820px,80vw);height:auto;margin-top:.6em">${g}</svg>`;
+}
+function buildEncore() {
+  const T = B.teams.filter((t) => t.n > 0), notes = B.teams.reduce((a, t) => a + t.n, 0);
+  const S = [`<div class="sl"><div class="k">ISOM 835 · Predictive Analytics &amp; Machine Learning · Fall 2026</div><div class="big"><span class="grad">${B.teams.length} prediction stories</span></div><div class="sub">${notes} notes from the front row tonight. Here is what the room saw.</div></div>`];
+  T.forEach((t, i) => {
+    const ws = teamWords(t, 9), mx = ws.length ? ws[0][1] : 1, act = Math.round(100 * t.yes / t.n), line = bestLine(t);
+    S.push(`<div class="sl"><div class="k">Story ${i + 1} of ${T.length}${t.members ? ' · ' + esc(t.members) : ''}</div><div class="mid">${esc(t.name)}</div><div class="sub">${esc(t.pitch)}</div>
+      <div class="words">${ws.map(([w, n], j) => `<span style="font-size:${1.4 + 2.4 * n / mx}rem;color:${COLORS[(i + j) % COLORS.length]};animation-delay:${.25 + .12 * j}s">${esc(w)}</span>`).join('')}</div>
+      ${line ? `<div class="quote">“${esc(line)}”</div>` : ''}
+      <div class="act"><b>${act}%</b> of the room would act on it</div>
+      <div class="vb"><i style="width:${100 * t.yes / t.n}%;background:var(--lime)"></i><i style="width:${100 * t.maybe / t.n}%;background:var(--amber)"></i><i style="width:${100 * t.notyet / t.n}%;background:var(--coral)"></i></div></div>`);
+  });
+  if (T.length >= 2) {
+    const gap = T.reduce((a, t) => a + Math.abs(t.forecast - 100 * t.yes / t.n), 0) / T.length;
+    S.push(`<div class="sl"><div class="k">One last model · the room itself</div><div class="mid" style="font-size:clamp(2rem,4.2vw,3.6rem)">How well did the room predict itself?</div>${calibSVG(T)}
+      <div class="sub" style="font-size:clamp(1rem,1.7vw,1.35rem)">Each dot is a team. Above the line, the room underestimated them. On average the room was off by <b style="color:var(--text)">${Math.round(gap)} points</b>: a calibration curve, drawn by you.</div></div>`);
+  }
+  const fc = (B.forecasters || []).filter((f) => f.teams >= Math.min(3, Math.max(2, T.length - 1)));
+  if (fc.length) S.push(`<div class="sl"><div class="k">The sharpest forecaster in the room</div><div class="big"><span class="grad">${esc(fc[0].name)}</span></div>
+      <div class="sub">Off by just <b style="color:var(--text)">${Math.round(fc[0].miss)} points</b> on average, across ${fc[0].teams} teams.${fc.length > 2 ? `<br><span style="font-size:.8em">Close behind: ${esc(fc[1].name)} and ${esc(fc[2].name)}.</span>` : ''}</div></div>`);
+  S.push(`<div class="sl"><div class="k">ISOM 835 · Fall 2026</div><div class="big"><span class="grad">Thank you.</span></div><div class="sub">From a question, to a model, to a decision with a number on it.<br>That was the whole course, and tonight you did it.</div></div>`);
+  return S;
+}
+function encShow(i) {
+  encI = Math.max(0, Math.min(i, ENC.length - 1)); $('encSlide').innerHTML = ENC[encI];
+  $('encPg').style.width = (100 * (encI + 1) / ENC.length) + '%';
+  clearTimeout(encT); if (encI < ENC.length - 1) encT = setTimeout(() => encShow(encI + 1), encI === 0 ? 6000 : SLIDE_MS + 2500 * (ENC[encI].includes('<svg') ? 1 : 0));
+}
+function encClose() { clearTimeout(encT); $('enc').classList.remove('on'); }
+$('encoreBtn').onclick = async () => { await poll(); try { await document.fonts.load('800 80px Sora'); } catch (e) {} ENC = buildEncore(); $('enc').classList.add('on'); encShow(0); };
+$('enc').onclick = () => { if (encI === ENC.length - 1) encClose(); else encShow(encI + 1); };
+document.addEventListener('keydown', (e) => {
+  if (!$('enc').classList.contains('on')) { if (e.key === 'Escape') $('ov').classList.remove('on'); return; }
+  if (e.key === 'Escape') encClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); encShow(encI + 1); } else if (e.key === 'ArrowLeft') encShow(encI - 1);
+});
 
 // ---------- start ----------
 (async () => {
