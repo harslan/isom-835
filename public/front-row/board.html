@@ -206,7 +206,7 @@ function splashHTML() {
   const n = B.teams.reduce((a, t) => a + t.n, 0);
   return `<div class="splash"><div class="kicker">Mon Dec 14 · Final presentations</div><h2><span class="grad">Your prediction stories</span></h2>
     <p>Scan the code. Your phone is a front-row seat.</p>
-    <div class="steps"><div><b>Verdict</b>Would you act on their model? Yes, Maybe, Not yet.</div><div><b>Forecast</b>What % of the room will say Yes? We'll score the room.</div><div><b>Words</b>One word, what landed, and the question you'd ask.</div></div>
+    <div class="steps"><div><b>Verdict</b>You're the executive. Act on it Monday? Yes, Maybe, Not yet.</div><div><b>Forecast</b>What % of the room will say Yes? We'll score the room.</div><div><b>Words</b>One word to remember it by, the moment it clicked, the question you'd ask as their boss.</div></div>
     ${n ? `<p style="margin-top:2rem">${n} notes from the front row so far.</p>` : ''}</div>`;
 }
 function stageHTML() {
@@ -220,7 +220,7 @@ function stageHTML() {
         <div class="legend"><span style="--c:var(--lime)">Yes, I'd act on it</span><span style="--c:var(--amber)">Maybe</span><span style="--c:var(--coral)">Not yet</span></div>
         <div class="versus" id="versus"></div><div class="cloud" id="cloud"></div>
         <div class="veil" id="veil1"><div><b>Hidden while they present</b>So nobody votes with the crowd. Press <i>Reveal the room</i> after the talk.</div></div></div>
-      <div class="box"><h3 id="rightTitle">What landed</h3><div class="lines" id="lines"></div>
+      <div class="box"><h3 id="rightTitle">The moments it clicked</h3><div class="lines" id="lines"></div>
         <div class="veil" id="veil2"><div><b>Hidden while they present</b>Press <i>Questions</i> at Q&amp;A time to read the room's questions.</div></div></div>
     </div></div>`;
 }
@@ -244,7 +244,7 @@ function fillStage(t) {
   const sig = ws.map((w) => w.join(':')).join('|');
   if ($('cloud').dataset.sig !== sig) { $('cloud').dataset.sig = sig; $('cloud').innerHTML = ws.map(([w, n], i) => `<span style="font-size:${1.1 + 2.2 * n / mx}rem;color:${COLORS[i % COLORS.length]}">${esc(w)}</span>`).join(''); }
   const items = view.questions ? t.notes.filter((x) => x.question).map((x) => x.question) : t.notes.filter((x) => x.landed).map((x) => x.landed);
-  $('rightTitle').textContent = view.questions ? 'Questions from the room' : 'What landed';
+  $('rightTitle').textContent = view.questions ? 'Questions from the room' : 'The moments it clicked';
   $('lines').className = 'lines' + (view.questions ? ' q' : '');
   const sig2 = (view.questions ? 'q' : 'l') + items.length;
   if ($('lines').dataset.sig !== sig2) { $('lines').dataset.sig = sig2; $('lines').innerHTML = items.length ? items.slice(-7).reverse().map((s) => `<p>${esc(s)}</p>`).join('') : '<p class="dim" style="border:0;background:none">Nothing here yet.</p>'; }

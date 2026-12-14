@@ -81,7 +81,7 @@ a{color:var(--teal)}
 
   <!-- join -->
   <section id="vJoin" class="hide">
-    <p class="dim">Your phone is a front-row seat. For each team: would you act on their model, how will the room vote, and one word, one thing that landed, one question.</p>
+    <p class="dim">Your phone is a front-row seat. For each team you play the executive: would you act on their model, how will the room vote, and (if you like) one word, the moment it clicked, and the question you'd ask.</p>
     <div class="card">
       <label for="jName">Your first name and last initial</label>
       <input id="jName" type="text" placeholder="Maya R." autocomplete="given-name" maxlength="40">
@@ -101,7 +101,7 @@ a{color:var(--teal)}
       <h2 id="fName"></h2>
       <p class="pitch" id="fPitch"></p>
       <p class="small" style="color:var(--teal);margin-top:.6rem;font-weight:700">10 seconds: tap a verdict and send. Everything else is a bonus.</p>
-      <label>Would you act on their model?</label>
+      <label>You're the executive. Would you act on this model on Monday?</label>
       <div class="verdicts" id="fVerdict">
         <button data-v="yes"><b>Yes</b>I'd act on it</button>
         <button data-v="maybe"><b>Maybe</b>with changes</button>
@@ -109,12 +109,12 @@ a{color:var(--teal)}
       </div>
       <label>Quick guess: what % of the room will say <b>Yes</b>? <span class="opt">(we check at the end)</span></label>
       <div class="fc"><input type="range" id="fFc" min="0" max="100" step="5" value="50"><output id="fFcOut">50%</output></div>
-      <label for="fWord">This project in one word <span class="opt">(optional)</span></label>
-      <input id="fWord" type="text" maxlength="24" placeholder="e.g. convincing">
-      <label for="fLanded">What landed for you <span class="opt">(optional)</span></label>
-      <textarea id="fLanded" maxlength="240" placeholder="The slide, number or moment that worked"></textarea>
-      <label for="fQ">The question you'd ask them <span class="opt">(optional)</span></label>
-      <textarea id="fQ" maxlength="240" placeholder="What would an executive ask?"></textarea>
+      <label for="fWord">One word you'll remember it by <span class="opt">(optional)</span></label>
+      <input id="fWord" type="text" maxlength="24" placeholder="e.g. overbooking, nurses, $69K">
+      <label for="fLanded">The moment it clicked for you <span class="opt">(optional)</span></label>
+      <textarea id="fLanded" maxlength="240" placeholder="The slide, number or sentence that made it click"></textarea>
+      <label for="fQ">The question you'd ask as their boss <span class="opt">(optional)</span></label>
+      <textarea id="fQ" maxlength="240" placeholder="What would you need to hear before saying yes?"></textarea>
       <button class="btn" id="fSend">Send to the front row</button>
       <div class="err" id="fErr"></div>
     </div>
@@ -264,9 +264,9 @@ async function loadMine(id) {
       <div class="bar"><i style="width:${100 * yes / N}%;background:var(--lime)"></i><i style="width:${100 * maybe / N}%;background:var(--amber)"></i><i style="width:${100 * no / N}%;background:var(--coral)"></i></div>
       <p class="small dim">Yes ${yes} · Maybe ${maybe} · Not yet ${no}</p>
       <p style="margin-top:.6rem"><b>${act}%</b> would act on your model. The room forecast <b>${fc}%</b>.</p>
-      ${ws.length ? `<h3>Your project in their words</h3><div class="chips">${ws.map(([w, n]) => `<span class="chip" style="font-size:${Math.min(1.5, .85 + .15 * n)}rem">${esc(w)}</span>`).join('')}</div>` : ''}
-      ${L ? `<h3>What landed</h3><div class="lines">${L}</div>` : ''}
-      ${Q ? `<h3>Questions the room would ask</h3><div class="lines q">${Q}</div>` : ''}`
+      ${ws.length ? `<h3>The words they'll remember you by</h3><div class="chips">${ws.map(([w, n]) => `<span class="chip" style="font-size:${Math.min(1.5, .85 + .15 * n)}rem">${esc(w)}</span>`).join('')}</div>` : ''}
+      ${L ? `<h3>The moments it clicked</h3><div class="lines">${L}</div>` : ''}
+      ${Q ? `<h3>Questions their bosses would ask</h3><div class="lines q">${Q}</div>` : ''}`
       : '<p class="dim">Nothing yet. Notes appear here as classmates send them.</p>'}
       <button class="btn ghost" id="mineRefresh">Refresh</button></div>`;
     $('mineRefresh').onclick = () => loadMine(id);
